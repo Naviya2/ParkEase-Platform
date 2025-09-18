@@ -217,6 +217,13 @@
       padding: 0 15px;
       background: white;
     }
+    .name-fields {
+      display: flex;
+      gap: 15px;
+    }
+    .name-fields .form-control {
+      flex: 1;
+    }
 
     @media (max-width: 576px) {
       .register-body {
@@ -262,31 +269,27 @@
       </c:if>
 
       <!-- Registration Form -->
-      <form action="${pageContext.request.contextPath}/register" method="post" id="registerForm">
+      <form action="${pageContext.request.contextPath}/user-signup" method="post" id="registerForm">
         <div class="mb-3">
           <label for="fullName" class="form-label">
             <i class="bi bi-person-fill me-2"></i>Full Name
           </label>
-          <input type="text"
-                 class="form-control"
-                 id="fullName"
-                 name="fullName"
-                 value="${param.fullName}"
-                 placeholder="Enter your full name"
-                 required>
-        </div>
-
-        <div class="mb-3">
-          <label for="username" class="form-label">
-            <i class="bi bi-at me-2"></i>Username
-          </label>
-          <input type="text"
-                 class="form-control"
-                 id="username"
-                 name="username"
-                 value="${param.username}"
-                 placeholder="Choose a username"
-                 required>
+          <div class="name-fields">
+            <input type="text"
+                   class="form-control"
+                   id="firstName"
+                   name="firstName"
+                   value="${param.firstName}"
+                   placeholder="Enter your first name"
+                   required>
+            <input type="text"
+                   class="form-control"
+                   id="lastName"
+                   name="lastName"
+                   value="${param.lastName}"
+                   placeholder="Enter your last name"
+                   required>
+          </div>
         </div>
 
         <div class="mb-3">

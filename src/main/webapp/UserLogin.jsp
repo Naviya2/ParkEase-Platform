@@ -264,17 +264,17 @@
             </c:if>
 
             <!-- Login Form -->
-            <form action="${pageContext.request.contextPath}/login" method="post">
+            <form action="${pageContext.request.contextPath}/user-login" method="post">
                 <div class="mb-3">
-                    <label for="username" class="form-label">
-                        <i class="bi bi-person-fill me-2"></i>Username
+                    <label for="email" class="form-label">
+                        <i class="bi bi-person-fill me-2"></i>Email
                     </label>
                     <input type="text"
                            class="form-control"
-                           id="username"
-                           name="username"
-                           value="${param.username}"
-                           placeholder="Enter your username"
+                           id="email"
+                           name="email"
+                           value="${param.email}"
+                           placeholder="Enter your email"
                            required>
                 </div>
 

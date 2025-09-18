@@ -466,18 +466,18 @@
       </c:if>
 
       <!-- Login Form -->
-      <form action="${pageContext.request.contextPath}/admin/login" method="post" id="adminLoginForm">
+      <form action="${pageContext.request.contextPath}/admin-login" method="post" id="adminLoginForm">
         <div class="mb-3">
-          <label for="adminUsername" class="form-label">
-            <i class="bi bi-person-circle me-2"></i>Username
+          <label for="email" class="form-label">
+            <i class="bi bi-person-circle me-2"></i>Email
           </label>
           <input type="text"
                  class="form-control"
-                 id="adminUsername"
-                 name="adminUsername"
-                 value="${param.adminUsername}"
-                 placeholder="Enter your username"
-                 autocomplete="username"
+                 id="email"
+                 name="email"
+                 value="${param.email}"
+                 placeholder="Enter your email"
+                 autocomplete="email"
                  required>
         </div>
 
@@ -487,30 +487,30 @@
           </label>
           <select class="form-control" id="userRole" name="userRole" required>
             <option value="">Choose your role...</option>
-            <option value="SYSTEM_ADMIN" ${param.userRole == 'SYSTEM_ADMIN' ? 'selected' : ''}>
+            <option value="System_Admin" ${param.userRole == 'System_Admin' ? 'selected' : ''}>
               <i class="bi bi-gear-wide"></i> System Administrator
             </option>
-            <option value="FINANCE_OFFICER" ${param.userRole == 'FINANCE_OFFICER' ? 'selected' : ''}>
+            <option value="Finance_Officer" ${param.userRole == 'Finance_Officer' ? 'selected' : ''}>
               <i class="bi bi-calculator"></i> Finance Officer
             </option>
-            <option value="CUSTOMER_SUPPORT" ${param.userRole == 'CUSTOMER_SUPPORT' ? 'selected' : ''}>
+            <option value="Customer_Support" ${param.userRole == 'Customer_Support' ? 'selected' : ''}>
               <i class="bi bi-headset"></i> Customer Support Executive
             </option>
-            <option value="PARKING_SUPERVISOR" ${param.userRole == 'PARKING_SUPERVISOR' ? 'selected' : ''}>
+            <option value="Parking_Area_Supervisor" ${param.userRole == 'Parking_Area_Supervisor' ? 'selected' : ''}>
               <i class="bi bi-building"></i> Parking Area Supervisor
             </option>
           </select>
         </div>
 
         <div class="mb-3">
-          <label for="adminPassword" class="form-label">
+          <label for="password" class="form-label">
             <i class="bi bi-key me-2"></i>Password
           </label>
           <div class="input-group">
             <input type="password"
                    class="form-control"
-                   id="adminPassword"
-                   name="adminPassword"
+                   id="password"
+                   name="password"
                    placeholder="Enter your password"
                    autocomplete="current-password"
                    required>
@@ -537,10 +537,6 @@
           <div class="security-title">
             <i class="bi bi-shield-lock me-2"></i>
             Security Features Active
-          </div>
-          <div class="security-item">
-            <i class="bi bi-check-circle"></i>
-            Two-factor authentication ready
           </div>
           <div class="security-item">
             <i class="bi bi-check-circle"></i>

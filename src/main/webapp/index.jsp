@@ -419,8 +419,8 @@
                 </li>
             </ul>
             <div class="d-flex">
-                <a href="${pageContext.request.contextPath}/login" class="btn btn-outline-primary me-2 auth-btn">Login</a>
-                <a href="${pageContext.request.contextPath}/register" class="btn btn-primary auth-btn">Register</a>
+                <a href="${pageContext.request.contextPath}/user-login" class="btn btn-outline-primary me-2 auth-btn">Login</a>
+                <a href="${pageContext.request.contextPath}/user-signup" class="btn btn-primary auth-btn">Register</a>
             </div>
         </div>
     </div>
