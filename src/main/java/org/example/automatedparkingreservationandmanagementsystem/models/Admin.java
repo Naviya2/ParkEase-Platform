@@ -1,7 +1,5 @@
 package org.example.automatedparkingreservationandmanagementsystem.models;
 
-import org.example.automatedparkingreservationandmanagementsystem.DatabaseHandlers.GetCount;
-
 import java.time.LocalDate;
 import java.util.UUID;
 

@@ -8,8 +8,8 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-@WebServlet(name = "UserSupportTickets", urlPatterns = "/user-support")
-public class UserSupportTicketsServlet extends HttpServlet {
+@WebServlet(name = "UserPayments", urlPatterns = "/user-payments")
+public class UserPaymentsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

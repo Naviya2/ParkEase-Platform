@@ -6,8 +6,10 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import org.example.automatedparkingreservationandmanagementsystem.DatabaseHandlers.ParkingSlotHandler;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 @WebServlet(name = "UserDashboard", urlPatterns = "/user-dashboard")
@@ -36,6 +38,22 @@ public class UserDashboardServlet extends HttpServlet {
         user.put("firstName", firstName);
         user.put("lastName", lastName);
 
+        String vehicleType = request.getParameter("vehicleType");
+        String status = request.getParameter("status");
+        ArrayList<HashMap<String, String>> allSlots;
+
+        if (vehicleType != null && status.isEmpty()) {
+            allSlots = ParkingSlotHandler.getAllParkingSlots("vehicle", vehicleType, null);
+        } else if (status != null &&  vehicleType.isEmpty()) {
+            allSlots = ParkingSlotHandler.getAllParkingSlots("status", null, status);
+        } else if (vehicleType != null && status != null) {
+            allSlots = ParkingSlotHandler.getAllParkingSlots("both", vehicleType, status);
+        } else {
+            allSlots = ParkingSlotHandler.getAllParkingSlots(null, null, null);
+        }
+
         request.setAttribute("user", user);
+        request.setAttribute("allSlots", allSlots);
+
     }
 }
