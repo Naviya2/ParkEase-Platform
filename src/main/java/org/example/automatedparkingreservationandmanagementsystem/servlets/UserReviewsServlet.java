@@ -13,7 +13,7 @@ public class UserReviewsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-
+        getServletContext().getRequestDispatcher("/UserReviews.jsp").forward(request, response);
     }
 
     @Override

@@ -505,33 +505,42 @@
                 </button>
             </li>
             <li class="nav-item">
-                <button class="nav-link" id="bookings-tab" data-bs-toggle="tab" data-bs-target="#bookings-pane">
-                    <i class="bi bi-calendar-check me-2"></i>My Bookings
-                </button>
+                <a class="nav-link ${activeTab == 'reservations' ? 'active' : ''}"
+                   href="${pageContext.request.contextPath}/user-reservations"
+                   id="bookings-tab">
+                    <i class="bi bi-calendar-check me-2"></i>Reservations
+                </a>
             </li>
             <li class="nav-item">
-                <button class="nav-link" id="notifications-tab" data-bs-toggle="tab" data-bs-target="#notifications-pane">
+                <a class="nav-link ${activeTab == 'notifications' ? 'active' : ''}"
+                   href="${pageContext.request.contextPath}/user-notifications"
+                   id="notifications-tab">
                     <i class="bi bi-bell me-2"></i>Notifications
-                    <span class="badge bg-danger rounded-pill ms-2">3</span>
-                </button>
+                </a>
             </li>
+
             <li class="nav-item">
-                <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews-pane">
+                <a class="nav-link ${activeTab == 'reviews' ? 'active' : ''}"
+                   href="${pageContext.request.contextPath}/user-reviews"
+                   id="reviews-tab">
                     <i class="bi bi-star me-2"></i>Reviews
-                </button>
+                </a>
             </li>
+
             <li class="nav-item">
-                <button class="nav-link" id="payments-tab" data-bs-toggle="tab" data-bs-target="#payments-pane">
+                <a class="nav-link ${activeTab == 'payments' ? 'active' : ''}"
+                   href="${pageContext.request.contextPath}/user-payments"
+                   id="payments-tab">
                     <i class="bi bi-credit-card me-2"></i>Payments
-                </button>
+                </a>
             </li>
+
             <li class="nav-item">
-                <button class="nav-link" id="support-tab" data-bs-toggle="tab" data-bs-target="#support-pane">
+                <a class="nav-link ${activeTab == 'support' ? 'active' : ''}"
+                   href="${pageContext.request.contextPath}/user-support"
+                   id="support-tab">
                     <i class="bi bi-headset me-2"></i>Support
-                    <c:if test="${not empty openTicketsCount && openTicketsCount > 0}">
-                        <span class="badge bg-warning rounded-pill ms-2">${openTicketsCount}</span>
-                    </c:if>
-                </button>
+                </a>
             </li>
         </ul>
     </div>
@@ -653,8 +662,8 @@
 
                                                 <c:choose>
                                                     <c:when test="${slot.status == 'AVAILABLE'}">
-                                                        <button class="btn btn-reserve" data-bs-toggle="modal" data-bs-target="#createReservationModal"
-                                                                onclick="setReservationDetails(${slot.slotId}, '${slot.vehicleType}', '${slot.status}', ${slot.rate})">
+                                                        <button class="btn btn-reserve" data-bs-toggle="modal" data-bs-target="#createReservationModal${loop.index}"
+                                                                onclick="this.form.submit()">
                                                             <i class="bi bi-calendar-plus me-2"></i>Create Reservation
                                                         </button>
                                                     </c:when>
@@ -683,7 +692,7 @@
                                                                 <i class="bi bi-geo-alt me-2 text-primary"></i>
                                                                 <div>
                                                                     <small class="text-muted">Location</small>
-                                                                    <div class="fw-bold">${slot.location}</div>
+                                                                    <div class="fw-bold">${slot.slotLocation}</div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -692,7 +701,7 @@
                                                                 <i class="bi bi-currency-dollar me-2 text-primary"></i>
                                                                 <div>
                                                                     <small class="text-muted">Hourly Rate</small>
-                                                                    <div class="fw-bold">$${slot.rate}/hour</div>
+                                                                    <div class="fw-bold">Rs: ${slot.rate}/hour</div>
                                                                 </div>
                                                             </div>
                                                         </div>
@@ -758,6 +767,120 @@
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Create Reservation Modal -->
+                        <div class="modal fade" id="createReservationModal${loop.index}" tabindex="-1">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title">
+                                            <i class="bi bi-calendar-plus me-2"></i>Create Reservation
+                                        </h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form action="${pageContext.request.contextPath}/user-dashboard" method="post" enctype="multipart/form-data">
+                                        <div class="modal-body">
+                                            <input type="hidden" class="form-control" id="reservedUserId" name="reservedUserId" value="${user.userId}">
+                                            <div class="mb-3">
+                                                <label for="reservationSlotIdDisplay" class="form-label">Slot ID</label>
+                                                <input type="text" class="form-control" id="${loop.index}" name="slotIdDisplay" value="${slot.slotId}" readonly>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="reservationSlotLocation" class="form-label">Vehicle Type</label>
+                                                <input type="text" class="form-control" id="reservationSlotLocation${loop.index}" name="reservationSlotLocation" value="${slot.slotLocation}" readonly>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="reservationSlotType" class="form-label">Vehicle Type</label>
+                                                <input type="text" class="form-control" id="reservationSlotType${loop.index}" name="slotType" value="${slot.vehicleType}" readonly>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="reservationSlotStatus" class="form-label" >Slot Status</label>
+                                                <input type="text" class="form-control" id="reservationSlotStatus${loop.index}" name="reservationSlotStatus" value="${slot.status}" readonly>
+                                            </div>
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="startTime" class="form-label">Start Time</label>
+                                                        <input type="time" class="form-control" id="startTime${loop.index}" name="startTime" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label for="endTime" class="form-label">End Time</label>
+                                                        <input type="time" class="form-control" id="endTime${loop.index}" name="endTime" required>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label for="vehicleNumber" class="form-label">Vehicle Number</label>
+                                                <input type="text" class="form-control" id="vehicleNumber${loop.index}" name="vehicleNumber" placeholder="Enter your vehicle number" required>
+                                            </div>
+
+                                            <!-- Payment Section -->
+                                            <div class="payment-section">
+                                                <h6 class="mb-3"><i class="bi bi-credit-card me-2"></i>Payment Information</h6>
+                                                <div class="mb-3">
+                                                    <label for="slotRate" class="form-label">Slot Rate Per Hour(Rs.)</label>
+                                                    <input type="text" class="form-control" id="slotRate${loop.index}" name="slotRate" value="${slot.rate}" readonly>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="calculatedCost" class="form-label">Estimated Cost(Rs.)</label>
+
+                                                    <input type="text" class="form-control" id="calculatedCost${loop.index}" name="calculatedCost"
+                                                           value="<c:out value='${calculatedCost}'/>" readonly>
+
+                                                    <div class="alert alert-info mt-2">
+                                                        <i class="bi bi-info-circle me-2"></i>
+                                                        <c:choose>
+                                                            <c:when test="${not empty calculatedCost}">
+                                                                Estimated cost calculated based on selected time.
+                                                            </c:when>
+                                                            <c:otherwise>
+                                                                Cost will be calculated based on selected time
+                                                            </c:otherwise>
+                                                        </c:choose>
+                                                    </div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="paymentSlip" class="form-label">Payment Slip <span class="text-danger">*</span></label>
+                                                    <input type="file" class="form-control" id="paymentSlip" name="paymentSlip"
+                                                           accept=".pdf,.jpg,.jpeg,.png" required>
+                                                    <div class="form-text">
+                                                        Upload your payment slip as PDF or image (JPG, PNG, GIF). Maximum file size: 5MB
+                                                    </div>
+                                                </div>
+
+                                                <div class="payment-instructions">
+                                                    <div class="alert alert-warning">
+                                                        <h6><i class="bi bi-exclamation-triangle me-2"></i>Payment Instructions:</h6>
+                                                        <ul class="mb-0">
+                                                            <li>Make payment to Bank Account: <strong>123-456-789</strong></li>
+                                                            <li>Bank Name: <strong>ParkEase Banking</strong></li>
+                                                            <li>Account Holder: <strong>ParkEase Parking Solutions</strong></li>
+                                                            <li>Reference: Use your booking ID once generated</li>
+                                                            <li>Upload the payment slip or screenshot after payment</li>
+                                                        </ul>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <c:if test="${not empty error}">
+                                                <div class="alert alert-custom alert-dismissible fade show" role="alert">
+                                                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                                        ${error}
+                                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                                </div>
+                                            </c:if>
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                            <button type="submit" name="reservationActionType" value="create" class="btn btn-reserve">
+                                                <i class="bi bi-check-circle me-2"></i>Confirm Reservation & Payment
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
                     </c:forEach>
 
                     <!-- Empty state if no slots -->
@@ -771,76 +894,21 @@
                 </div>
             </div>
 
-            <!-- My Bookings Tab -->
-            <div class="tab-pane fade" id="bookings-pane">
-                <div class="bookings-table">
-                    <div class="table-responsive">
-                        <table class="table">
-                            <thead>
-                            <tr>
-                                <th>Booking ID</th>
-                                <th>Slot</th>
-                                <th>Vehicle Type</th>
-                                <th>Start Time</th>
-                                <th>End Time</th>
-                                <th>Status</th>
-                                <th>Amount</th>
-                                <th>Actions</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <c:forEach var="booking" items="${userBookings}">
-                                <tr>
-                                    <td><strong>#${booking.id}</strong></td>
-                                    <td>${booking.slotId}</td>
-                                    <td>${booking.vehicleType}</td>
-                                    <td><fmt:formatDate value="${booking.startTime}" pattern="yyyy-MM-dd HH:mm"/></td>
-                                    <td><fmt:formatDate value="${booking.endTime}" pattern="yyyy-MM-dd HH:mm"/></td>
-                                    <td><span class="booking-status status-${booking.status.toLowerCase()}">${booking.status}</span></td>
-                                    <td><strong>${booking.totalAmount}</strong></td>
-                                    <td>
-                                        <c:if test="${booking.status == 'ACTIVE' || booking.status == 'UPCOMING'}">
-                                            <form action="${pageContext.request.contextPath}/user-reservations" method="post">
-                                                <input type="hidden" name="reservationActionType" value="edit">
-                                                <input type="hidden" name="editReservationId" value=${booking.id}>
-                                                <button type="submit" class="btn btn-action btn-edit">
-                                                    <i class="bi bi-pencil"></i> Edit
-                                                </button>
-                                            </form>
-                                            <form action="${pageContext.request.contextPath}/user-reservations" method="post">
-                                                <input type="hidden" name="reservationActionType" value="cancel">
-                                                <input type="hidden" name="cancelReservationID" value=${booking.id}>
-                                                <button type="submit" class="btn btn-action btn-delete"
-                                                        onclick="return confirm('Are you sure you want to cancel this booking?')">
-                                                    <i class="bi bi-trash"></i> Cancel
-                                                </button>
-                                            </form>
-                                        </c:if>
-                                        <c:if test="${booking.status == 'COMPLETED' || booking.status == 'CANCELLED'}">
-                                            <button class="btn btn-action btn-edit" disabled>
-                                                <i class="bi bi-pencil"></i> Edit
-                                            </button>
-                                            <button class="btn btn-action btn-delete" disabled>
-                                                <i class="bi bi-trash"></i> Cancel
-                                            </button>
-                                        </c:if>
-                                    </td>
-                                </tr>
-                            </c:forEach>
-                            </tbody>
-                        </table>
+            <div class="modal fade" id="resultModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content">
+                        <div class="modal-body text-center p-4">
+                            <div id="resultIcon" style="font-size: 3rem;"></div>
+                            <h4 id="resultMessage" class="my-3">${modalMessage}</h4>
+                        </div>
+                        <div class="modal-footer justify-content-center">
+                            <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+                        </div>
                     </div>
                 </div>
-
-                <!-- Empty state if no bookings -->
-                <c:if test="${empty userBookings}">
-                    <div class="empty-state">
-                        <i class="bi bi-calendar-x"></i>
-                        <h4>No Bookings Found</h4>
-                        <p>You haven't made any reservations yet. Book a parking slot to get started!</p>
-                    </div>
-                </c:if>
             </div>
+
+
 
             <!-- Other tabs remain the same as in original code -->
 
@@ -848,185 +916,61 @@
     </div>
 </div>
 
-<!-- Create Reservation Modal -->
-<div class="modal fade" id="createReservationModal" tabindex="-1">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">
-                    <i class="bi bi-calendar-plus me-2"></i>Create Reservation
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <form action="${pageContext.request.contextPath}/user-reservations" method="post" enctype="multipart/form-data">
-                <div class="modal-body">
-                    <input type="hidden" id="createReservation" name="createReservation">
-                    <input type="hidden" id="reservationSlotId" name="slotId">
-                    <div class="mb-3">
-                        <label class="form-label">Slot ID</label>
-                        <input type="text" class="form-control" id="reservationSlotIdDisplay" name="slotIdDisplay" readonly>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Vehicle Type</label>
-                        <input type="text" class="form-control" id="reservationSlotType" name="slotType" readonly>
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Slot Status</label>
-                        <input type="text" class="form-control" id="reservationSlotStatus" name="slotStatus" readonly>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="startTime" class="form-label">Start Time</label>
-                                <input type="datetime-local" class="form-control" id="startTime" name="startTime" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="mb-3">
-                                <label for="endTime" class="form-label">End Time</label>
-                                <input type="datetime-local" class="form-control" id="endTime" name="endTime" required>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="mb-3">
-                        <label for="vehicleNumber" class="form-label">Vehicle Number</label>
-                        <input type="text" class="form-control" id="vehicleNumber" name="vehicleNumber" placeholder="Enter your vehicle number" required>
-                    </div>
 
-                    <!-- Payment Section -->
-                    <div class="payment-section">
-                        <h6 class="mb-3"><i class="bi bi-credit-card me-2"></i>Payment Information</h6>
-                        <div class="mb-3">
-                            <label class="form-label">Estimated Cost</label>
-                            <div class="alert alert-info">
-                                <i class="bi bi-info-circle me-2"></i>
-                                <span id="estimatedCost">Cost will be calculated based on selected time</span>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="paymentSlip" class="form-label">Payment Slip <span class="text-danger">*</span></label>
-                            <input type="file" class="form-control" id="paymentSlip" name="paymentSlip"
-                                   accept=".pdf,.jpg,.jpeg,.png,.gif" required>
-                            <div class="form-text">
-                                Upload your payment slip as PDF or image (JPG, PNG, GIF). Maximum file size: 5MB
-                            </div>
-                        </div>
-
-                        <div class="payment-instructions">
-                            <div class="alert alert-warning">
-                                <h6><i class="bi bi-exclamation-triangle me-2"></i>Payment Instructions:</h6>
-                                <ul class="mb-0">
-                                    <li>Make payment to Bank Account: <strong>123-456-789</strong></li>
-                                    <li>Bank Name: <strong>ParkEase Banking</strong></li>
-                                    <li>Account Holder: <strong>ParkEase Parking Solutions</strong></li>
-                                    <li>Reference: Use your booking ID once generated</li>
-                                    <li>Upload the payment slip or screenshot after payment</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-reserve">
-                        <i class="bi bi-check-circle me-2"></i>Confirm Reservation & Payment
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
 <script>
-    // Set reservation details when Create Reservation button is clicked
-    function setReservationDetails(slotId, vehicleType, status, rate) {
-        document.getElementById('reservationSlotId').value = slotId;
-        document.getElementById('reservationSlotIdDisplay').value = 'Slot ' + slotId;
-        document.getElementById('reservationSlotType').value = vehicleType;
-        document.getElementById('reservationSlotStatus').value = status;
+    document.addEventListener("DOMContentLoaded", function () {
+        // Select all modals
+        document.querySelectorAll('[id^="createReservationModal"]').forEach(function (modal) {
+            const index = modal.id.replace("createReservationModal", "");
 
-        // Store rate for cost calculation
-        window.currentSlotRate = rate;
+            const startTimeInput = document.getElementById("startTime" + index);
+            const endTimeInput = document.getElementById("endTime" + index);
+            const rateInput = document.getElementById("slotRate" + index);
+            const costInput = document.getElementById("calculatedCost" + index);
 
-        // Update estimated cost when times change
-        updateEstimatedCost();
-    }
+            function updateCost() {
+                const startTime = startTimeInput.value;
+                const endTime = endTimeInput.value;
+                const rate = parseFloat(rateInput.value);
 
-    // Calculate and update estimated cost
-    function updateEstimatedCost() {
-        const startTime = document.getElementById('startTime').value;
-        const endTime = document.getElementById('endTime').value;
-        const costElement = document.getElementById('estimatedCost');
+                if (startTime && endTime && !isNaN(rate)) {
+                    const [sh, sm] = startTime.split(":").map(Number);
+                    const [eh, em] = endTime.split(":").map(Number);
 
-        if (startTime && endTime && window.currentSlotRate) {
-            const start = new Date(startTime);
-            const end = new Date(endTime);
-            const hours = Math.max(1, Math.ceil((end - start) / (1000 * 60 * 60))); // Minimum 1 hour
-            const cost = hours * window.currentSlotRate;
+                    const start = sh * 60 + sm;
+                    const end = eh * 60 + em;
+                    if (end > start) {
+                        const diffMinutes = end - start;
+                        const hours = Math.floor(diffMinutes / 60);
+                        const minutes = diffMinutes % 60;
+                        const cost = (rate * hours) + ((rate / 60) * minutes);
 
-            if (hours > 0) {
-                costElement.innerHTML = `<strong>${cost.toFixed(2)}</strong> (${hours} hour${hours > 1 ? 's' : ''} × ${window.currentSlotRate}/hour)`;
-            } else {
-                costElement.innerHTML = 'Please select valid start and end times';
+                        costInput.value = cost.toFixed(2);
+                    } else {
+                        costInput.value = "Invalid Time";
+                    }
+                }
             }
-        } else {
-            costElement.innerHTML = 'Cost will be calculated based on selected time';
-        }
-    }
 
-    // Add event listeners for time inputs
-    document.addEventListener('DOMContentLoaded', function() {
-        const startTimeInput = document.getElementById('startTime');
-        const endTimeInput = document.getElementById('endTime');
-
-        if (startTimeInput && endTimeInput) {
-            startTimeInput.addEventListener('change', updateEstimatedCost);
-            endTimeInput.addEventListener('change', updateEstimatedCost);
-
-            // Set minimum start time to current time
-            const now = new Date();
-            const currentDateTime = now.toISOString().slice(0, 16);
-            startTimeInput.min = currentDateTime;
-
-            // Update end time minimum when start time changes
-            startTimeInput.addEventListener('change', function() {
-                endTimeInput.min = this.value;
-                updateEstimatedCost();
-            });
-        }
-    });
-
-    // Form validation for reservation creation
-    document.querySelector('#createReservationModal form').addEventListener('submit', function(e) {
-        const startTime = document.getElementById('startTime').value;
-        const endTime = document.getElementById('endTime').value;
-        const vehicleNumber = document.getElementById('vehicleNumber').value.trim();
-        const paymentSlip = document.getElementById('paymentSlip').files.length;
-
-        if (!startTime || !endTime || !vehicleNumber || !paymentSlip) {
-            e.preventDefault();
-            alert('Please fill in all required fields and upload payment slip.');
-            return false;
-        }
-
-        const start = new Date(startTime);
-        const end = new Date(endTime);
-
-        if (end <= start) {
-            e.preventDefault();
-            alert('End time must be after start time.');
-            return false;
-        }
-
-        const now = new Date();
-        if (start <= now) {
-            e.preventDefault();
-            alert('Start time must be in the future.');
-            return false;
-        }
+            startTimeInput.addEventListener("input", updateCost);
+            endTimeInput.addEventListener("input", updateCost);
+        });
     });
 </script>
+
+
+
+<c:if test="${not empty modalMessage}">
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
+            resultModal.show();
+        });
+    </script>
+</c:if>
+
 </body>
 </html>

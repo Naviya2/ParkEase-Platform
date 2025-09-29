@@ -8,16 +8,18 @@ public class SupportTicket {
     private String createdUser;
     private String description;
     private String status;
+    private String priority;
     private LocalDate date;
 
     public SupportTicket() {
     }
 
-    public SupportTicket(String createdUser, String description, String status, LocalDate date) {
+    public SupportTicket(String createdUser, String description, String status,String priority, LocalDate date) {
         this.ticketId = generateTicketId();
         this.createdUser = createdUser;
         this.description = description;
         this.status = status;
+        this.priority = priority;
         this.date = date;
     }
 
@@ -51,6 +53,14 @@ public class SupportTicket {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public String getPriority() {
+        return priority;
+    }
+
+    public void setPriority(String priority) {
+        this.priority = priority;
     }
 
     public LocalDate getDate() {

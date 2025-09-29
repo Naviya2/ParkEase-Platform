@@ -5,6 +5,7 @@ import java.util.UUID;
 
 public class Notification {
     private String notificationId;
+    private String userId;
     private String notificationType;
     private String message;
     private String notificationStatus;
@@ -12,8 +13,9 @@ public class Notification {
 
     public Notification() {}
 
-    public Notification(String notificationId, String notificationType, String message, String notificationStatus, LocalDate date) {
+    public Notification(String userId, String notificationType, String message, String notificationStatus, LocalDate date) {
         this.notificationId = generateNotificationId();
+        this.userId = userId;
         this.notificationType = notificationType;
         this.message = message;
         this.notificationStatus = notificationStatus;
@@ -26,6 +28,14 @@ public class Notification {
 
     public void setNotificationId(String notificationId) {
         this.notificationId = notificationId;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
     public String getNotificationType() {

@@ -6,21 +6,25 @@ import java.util.UUID;
 
 public class Reservation {
     private String reservationId;
+    private String userId;
     private String reservationStatus;
     private double reservationCost;
     private LocalTime startTime;
     private LocalTime endTime;
+    private String vehicleNumber;
     private LocalDate reservationDate;
     private ParkingSlot parkingSlot;
 
     public Reservation() {}
 
-    public Reservation(String reservationStatus, double reservationCost, LocalTime startTime, LocalTime endTime, LocalDate reservationDate, ParkingSlot parkingSlot) {
+    public Reservation(String userId, String reservationStatus, double reservationCost, LocalTime startTime, LocalTime endTime, String vehicleNumber, LocalDate reservationDate, ParkingSlot parkingSlot) {
         this.reservationId = generateReservationId();
+        this.userId = userId;
         this.reservationStatus = reservationStatus;
         this.reservationCost = reservationCost;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.vehicleNumber = vehicleNumber;
         this.reservationDate = reservationDate;
         this.parkingSlot = parkingSlot;
     }
@@ -31,6 +35,14 @@ public class Reservation {
 
     public void setReservationId(String reservationId) {
         this.reservationId = reservationId;
+    }
+
+    public String getUserId() {
+        return userId;
+    }
+
+    public void setUserId(String userId) {
+        this.userId = userId;
     }
 
     public String getReservationStatus() {
@@ -63,6 +75,14 @@ public class Reservation {
 
     public void setEndTime(LocalTime endTime) {
         this.endTime = endTime;
+    }
+
+    public String getVehicleNumber() {
+        return vehicleNumber;
+    }
+
+    public void setVehicleNumber(String vehicleNumber) {
+        this.vehicleNumber = vehicleNumber;
     }
 
     public LocalDate getReservationDate() {
