@@ -314,6 +314,15 @@
       font-weight: 600;
     }
 
+    /* Read-only fields */
+    .read-only-field {
+      background-color: #f8f9fa;
+      border: 1px solid #e9ecef;
+      border-radius: 0.375rem;
+      padding: 0.75rem;
+      color: #6c757d;
+    }
+
     /* Responsive */
     @media (max-width: 768px) {
       .page-title {
@@ -401,10 +410,10 @@
           <div class="review-header">
             <div class="reviewer-info">
               <div class="reviewer-avatar">
-                  ${user.firstName.toUpperCase().charAt(0)}
+                  ${firstName.toUpperCase().charAt(0)}
               </div>
               <div>
-                <h6 class="reviewer-name">${user.firstName} ${user.lastName}</h6>
+                <h6 class="reviewer-name">${firstName} ${lastName}</h6>
                 <div class="review-rating">
                   <c:forEach begin="1" end="5" var="star">
                     <i class="bi ${star <= review.rating ? 'bi-star-fill' : 'bi-star'} star"></i>
@@ -414,13 +423,14 @@
               </div>
             </div>
             <div class="review-actions">
-              <small class="review-date">${review.dateFormatted}</small>
-              <button class="btn btn-sm btn-outline-primary ms-2" onclick="editReview(${review.id})">
+              <small class="review-date">${review.date}</small>
+              <button type="button" class="btn btn-sm btn-outline-primary ms-2"
+                      data-bs-toggle="modal" data-bs-target="#editReviewModal${review.reviewId}">
                 <i class="bi bi-pencil"></i> Edit
               </button>
-              <form action="${pageContext.request.contextPath}/delete-review" method="post" style="display: inline;">
-                <input type="hidden" name="reviewId" value="${review.id}">
-                <button type="submit" class="btn btn-sm btn-outline-danger ms-1"
+              <form action="${pageContext.request.contextPath}/user-reviews" method="post" style="display: inline;">
+                <input type="hidden" name="reviewId" value="${review.reviewId}">
+                <button type="submit" name="reviewActionType" value="delete" class="btn btn-sm btn-outline-danger ms-1"
                         onclick="return confirm('Are you sure you want to delete this review?')">
                   <i class="bi bi-trash"></i> Delete
                 </button>
@@ -429,7 +439,7 @@
           </div>
           <div class="review-content">
             <h6 class="review-title">${review.title}</h6>
-            <p class="review-text">${review.comment}</p>
+            <p class="review-text">${review.content}</p>
             <c:if test="${not empty review.slotId}">
               <small class="text-muted">For Slot: ${review.slotId}</small>
             </c:if>
@@ -463,7 +473,7 @@
                   ${review.userName.toUpperCase().charAt(0)}
               </div>
               <div>
-                <h6 class="reviewer-name">${review.userName}</h6>
+                <h6 class="reviewer-name">${review.firstName}</h6>
                 <div class="review-rating">
                   <c:forEach begin="1" end="5" var="star">
                     <i class="bi ${star <= review.rating ? 'bi-star-fill' : 'bi-star'} star"></i>
@@ -472,11 +482,11 @@
                 </div>
               </div>
             </div>
-            <small class="review-date"><fmt:formatDate value="${review.dateCreated}" pattern="MMMM dd, yyyy"/></small>
+            <small class="review-date">${review.date}</small>
           </div>
           <div class="review-content">
             <h6 class="review-title">${review.title}</h6>
-            <p class="review-text">${review.comment}</p>
+            <p class="review-text">${review.content}</p>
             <c:if test="${not empty review.slotId}">
               <small class="text-muted">For Slot: ${review.slotId}</small>
             </c:if>
@@ -506,12 +516,8 @@
         </h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form action="${pageContext.request.contextPath}/add-review" method="post">
+      <form action="${pageContext.request.contextPath}/user-reviews" method="post">
         <div class="modal-body">
-          <!-- Hidden user information -->
-          <input type="hidden" name="userId" value="${sessionScope.user.id}">
-          <input type="hidden" name="userName" value="${sessionScope.user.fullName}">
-
           <div class="mb-4 text-center">
             <h5>How would you rate your experience with ParkEase?</h5>
             <div class="star-rating">
@@ -539,15 +545,15 @@
 
           <div class="mb-3">
             <label class="form-label">Your Review*</label>
-            <textarea class="form-control" name="comment" rows="5" placeholder="Share details of your experience with ParkEase" required></textarea>
+            <textarea class="form-control" name="content" rows="5" placeholder="Share details of your experience with ParkEase" required></textarea>
           </div>
 
           <div class="mb-3">
             <label class="form-label">Select Parking Slot</label>
-            <select class="form-select" name="slotId" required>
+            <select class="form-select" name="slotId">
               <option value="">Select a parking slot</option>
               <c:forEach var="booking" items="${userBookings}">
-                <c:if test="${booking.status == 'COMPLETED'}">
+                <c:if test="${booking.status == 'Completed'}">
                   <option value="${booking.slotId}">Slot ${booking.slotId} (${booking.vehicleType})</option>
                 </c:if>
               </c:forEach>
@@ -564,7 +570,7 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="submit" class="btn btn-primary">
+          <button type="submit" class="btn btn-primary" name="reviewActionType" value="create">
             <i class="bi bi-check-circle me-2"></i>Submit Review
           </button>
         </div>
@@ -572,6 +578,87 @@
     </div>
   </div>
 </div>
+
+<!-- Edit Review Modals -->
+<c:forEach var="review" items="${userReviews}">
+  <div class="modal fade" id="editReviewModal${review.reviewId}" tabindex="-1" aria-labelledby="editReviewModalLabel${review.reviewId}" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="editReviewModalLabel${review.reviewId}">
+            <i class="bi bi-pencil-square me-2"></i>Edit Your Review
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form action="${pageContext.request.contextPath}/user-reviews" method="post">
+          <div class="modal-body">
+            <input type="hidden" name="reviewId" value="${review.reviewId}">
+
+            <!-- Read-only fields -->
+            <div class="mb-3">
+              <label class="form-label">Review Title</label>
+              <div class="read-only-field">${review.title}</div>
+              <input type="hidden" name="title" value="${review.title}">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Parking Slot</label>
+              <div class="read-only-field">
+                <c:choose>
+                  <c:when test="${not empty review.slotId}">
+                    Slot ${review.slotId}
+                  </c:when>
+                  <c:otherwise>
+                    Not specified
+                  </c:otherwise>
+                </c:choose>
+              </div>
+              <input type="hidden" name="slotId" value="${review.slotId}">
+            </div>
+
+            <!-- Editable fields -->
+            <div class="mb-4 text-center">
+              <h5>Update Your Rating</h5>
+              <div class="star-rating">
+                <input type="radio" id="editStar5-${review.reviewId}" name="rating" value="5" ${review.rating == 5 ? 'checked' : ''}>
+                <label for="editStar5-${review.reviewId}" title="5 stars"><i class="bi bi-star-fill"></i></label>
+
+                <input type="radio" id="editStar4-${review.reviewId}" name="rating" value="4" ${review.rating == 4 ? 'checked' : ''}>
+                <label for="editStar4-${review.reviewId}" title="4 stars"><i class="bi bi-star-fill"></i></label>
+
+                <input type="radio" id="editStar3-${review.reviewId}" name="rating" value="3" ${review.rating == 3 ? 'checked' : ''}>
+                <label for="editStar3-${review.reviewId}" title="3 stars"><i class="bi bi-star-fill"></i></label>
+
+                <input type="radio" id="editStar2-${review.reviewId}" name="rating" value="2" ${review.rating == 2 ? 'checked' : ''}>
+                <label for="editStar2-${review.reviewId}" title="2 stars"><i class="bi bi-star-fill"></i></label>
+
+                <input type="radio" id="editStar1-${review.reviewId}" name="rating" value="1" ${review.rating == 1 ? 'checked' : ''}>
+                <label for="editStar1-${review.reviewId}" title="1 star"><i class="bi bi-star-fill"></i></label>
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Your Review*</label>
+              <textarea class="form-control" name="content" rows="5" placeholder="Update your review content" required>${review.content}</textarea>
+            </div>
+
+            <div class="alert alert-info">
+              <i class="bi bi-info-circle me-2"></i>
+              <strong>Note:</strong> You can only update the star rating and review content.
+              Title and parking slot cannot be changed.
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-primary" name="reviewActionType" value="edit">
+              <i class="bi bi-check-circle me-2"></i>Update Review
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</c:forEach>
 
 <!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

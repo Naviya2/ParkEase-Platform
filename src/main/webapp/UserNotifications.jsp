@@ -298,15 +298,21 @@
           </div>
           <p class="notification-message">${notification.message}</p>
           <c:if test="${!notification.status}">
-            <a href="${pageContext.request.contextPath}/user-notifications?action=markread&id=${notification.notificationId}"
-               class="btn btn-sm btn-outline-primary">
-              Mark as Read
-            </a>
+            <form action="${pageContext.request.contextPath}/user-notifications" method="post" style="display:inline;">
+              <input type="hidden" name="action" value="markread">
+              <input type="hidden" name="id" value="${notification.notificationId}">
+              <button type="submit" class="btn btn-sm btn-outline-primary">Mark as Read</button>
+            </form>
           </c:if>
 
-          <a href="${pageContext.request.contextPath}/user-notifications?action=delete&id=${notification.notificationId}"
-             class="btn btn-sm btn-outline-danger"> <i class="bi bi-trash"></i> Delete
-          </a>
+          <form action="${pageContext.request.contextPath}/user-notifications" method="post" style="display:inline;">
+            <input type="hidden" name="action" value="delete">
+            <input type="hidden" name="id" value="${notification.notificationId}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </form>
+
 
         </div>
       </div>

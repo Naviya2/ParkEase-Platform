@@ -8,16 +8,18 @@ public class Review {
     private String reviewTitle;
     private String reviewContent;
     private String reviewCreatedUser;
+    private String slotId;
     private LocalDate date;
     private int rating;
 
     public Review() {}
 
-    public Review(String reviewTitle, String reviewContent, String reviewCreatedUser, LocalDate date, int rating) {
+    public Review(String reviewTitle, String reviewContent, String reviewCreatedUser, String slotId, LocalDate date, int rating) {
         this.reviewId = generateReviewId();
         this.reviewTitle = reviewTitle;
         this.reviewContent = reviewContent;
         this.reviewCreatedUser = reviewCreatedUser;
+        this.slotId = slotId;
         this.date = date;
         this.rating = rating;
     }
@@ -52,6 +54,14 @@ public class Review {
 
     public void setReviewCreatedUser(String reviewCreatedUser) {
         this.reviewCreatedUser = reviewCreatedUser;
+    }
+
+    public String getSlotId() {
+        return slotId;
+    }
+
+    public void setSlotId(String slotId) {
+        this.slotId = slotId;
     }
 
     public LocalDate getDate() {
