@@ -59,7 +59,6 @@ public class UserReviewsServlet extends HttpServlet {
         request.setAttribute("firstName", firstName);
         request.setAttribute("lastName", lastName);
 
-
         //show the slots of completed bookings
         ArrayList<HashMap<String, String>> userReservations = ReservationHandler.getAllReservations(userId);
         request.setAttribute("userBookings", userReservations);
