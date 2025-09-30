@@ -4,14 +4,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.*;
 import org.example.automatedparkingreservationandmanagementsystem.DatabaseHandlers.ReservationHandler;
-import org.example.automatedparkingreservationandmanagementsystem.models.ParkingSlot;
-import org.example.automatedparkingreservationandmanagementsystem.models.Reservation;
 
 import java.io.IOException;
-import java.time.Duration;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 

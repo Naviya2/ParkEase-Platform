@@ -22,11 +22,7 @@
             --dark-text: #2C3E50;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             background-color: var(--light-bg);
@@ -34,7 +30,6 @@
             color: var(--dark-text);
         }
 
-        /* Header */
         .admin-header {
             background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
             color: white;
@@ -64,16 +59,8 @@
             box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
         }
 
-        .admin-details h5 {
-            margin: 0;
-            font-weight: 600;
-        }
-
-        .admin-details p {
-            margin: 0;
-            opacity: 0.9;
-            font-size: 0.9rem;
-        }
+        .admin-details h5 { margin: 0; font-weight: 600; }
+        .admin-details p { margin: 0; opacity: 0.9; font-size: 0.6rem; text-align: center; margin-top: 4px;}
 
         .role-badge {
             background: rgba(255,255,255,0.2);
@@ -105,7 +92,6 @@
             color: white;
         }
 
-        /* Navigation Tabs */
         .nav-tabs-custom {
             background: white;
             border-bottom: 1px solid #dee2e6;
@@ -122,7 +108,6 @@
             position: relative;
             transition: all 0.3s ease;
             white-space: nowrap;
-            cursor: pointer;
         }
 
         .nav-tabs-custom .nav-link.active {
@@ -136,13 +121,11 @@
             background: rgba(243, 156, 18, 0.05);
         }
 
-        /* Main Content */
         .dashboard-content {
             padding: 30px;
             min-height: calc(100vh - 120px);
         }
 
-        /* Stats Cards */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -181,11 +164,6 @@
             margin-bottom: 25px;
         }
 
-        .admin-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 12px 35px rgba(0,0,0,0.12);
-        }
-
         .card-header-custom {
             display: flex;
             justify-content: space-between;
@@ -202,9 +180,14 @@
             margin: 0;
         }
 
-        .table {
-            margin-bottom: 0;
+        .admin-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
         }
+
+        .table { margin-bottom: 0; }
 
         .table th {
             background: var(--light-bg);
@@ -231,24 +214,35 @@
             text-transform: uppercase;
         }
 
-        .status-active { background: rgba(39, 174, 96, 0.1); color: var(--success-color); }
-        .status-pending { background: rgba(243, 156, 18, 0.1); color: var(--warning-color); }
         .status-open { background: rgba(52, 152, 219, 0.1); color: #3498DB; }
+        .status-closed { background: rgba(149, 165, 166, 0.1); color: #95a5a6; }
+        .status-resolved { background: rgba(39, 174, 96, 0.1); color: var(--success-color); }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h4 {
+            margin-bottom: 10px;
+            color: var(--dark-text);
+        }
 
         @media (max-width: 768px) {
-            .dashboard-content {
-                padding: 20px 15px;
-            }
-
+            .dashboard-content { padding: 20px 15px; }
             .admin-info {
                 flex-direction: column;
                 gap: 10px;
                 text-align: center;
             }
-
-            .stats-grid {
-                grid-template-columns: 1fr;
-            }
+            .stats-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -260,13 +254,12 @@
             <div class="col-md-4">
                 <div class="admin-info">
                     <div class="admin-avatar">
-                        ${sessionScope.admin.firstName.charAt(0).toUpperCase()}
+                        ${firstName.toUpperCase().charAt(0)}
                     </div>
                     <div class="admin-details">
-                        <h5>${sessionScope.admin.firstName} ${sessionScope.admin.lastName}
-                            <span class="role-badge">${sessionScope.admin.role}</span>
-                        </h5>
-                        <p><i class="bi bi-envelope me-1"></i>${sessionScope.admin.email}</p>
+                        <h5>${firstName} ${lastName}</h5>
+                        <span class="role-badge">${role}</span>
+                        <p><i class="bi bi-person-gear me-1"></i>ID : ${adminId}</p>
                     </div>
                 </div>
             </div>
@@ -294,37 +287,37 @@
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin-add-users">
+                <a class="nav-link" href="${pageContext.request.contextPath}/admin/users">
                     <i class="bi bi-people me-2"></i>Manage Users
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin-reservations">
+                <a class="nav-link" href="${pageContext.request.contextPath}/admin/reservations">
                     <i class="bi bi-calendar-plus me-2"></i>Reservations
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin-manage-admins">
+                <a class="nav-link" href="${pageContext.request.contextPath}/admin/admins">
                     <i class="bi bi-shield-check me-2"></i>Admin Management
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin-reviews">
+                <a class="nav-link" href="${pageContext.request.contextPath}/admin/reviews">
                     <i class="bi bi-star me-2"></i>Reviews
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin-tickets">
+                <a class="nav-link" href="${pageContext.request.contextPath}/admin/tickets">
                     <i class="bi bi-ticket me-2"></i>Support Tickets
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin-notifications">
+                <a class="nav-link" href="${pageContext.request.contextPath}/admin/notifications">
                     <i class="bi bi-bell me-2"></i>Notifications
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin-payments">
+                <a class="nav-link" href="${pageContext.request.contextPath}/admin/payments">
                     <i class="bi bi-credit-card me-2"></i>Payments
                 </a>
             </li>
@@ -332,24 +325,24 @@
     </div>
 </div>
 
-<!-- Main Content - Overview -->
+<!-- Main Content -->
 <div class="dashboard-content">
     <div class="container">
         <div class="stats-grid">
             <div class="stat-card">
-                <span class="stat-number">${totalUsers}</span>
+                <span class="stat-number">${stats.totalUsers}</span>
                 <div class="stat-label">Total Users</div>
             </div>
             <div class="stat-card">
-                <span class="stat-number">${totalReservations}</span>
+                <span class="stat-number">${stats.totalReservations}</span>
                 <div class="stat-label">Total Reservations</div>
             </div>
             <div class="stat-card">
-                <span class="stat-number">${activeReservations}</span>
+                <span class="stat-number">${stats.activeReservations}</span>
                 <div class="stat-label">Active Reservations</div>
             </div>
             <div class="stat-card">
-                <span class="stat-number">$${totalRevenue}</span>
+                <span class="stat-number">Rs. ${stats.totalRevenue}</span>
                 <div class="stat-label">Total Revenue</div>
             </div>
         </div>
@@ -414,19 +407,5 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script>
-    // Highlight active tab based on current URL
-    document.addEventListener('DOMContentLoaded', function() {
-        const currentPath = window.location.pathname;
-        const navLinks = document.querySelectorAll('.nav-tabs-custom .nav-link');
-
-        navLinks.forEach(link => {
-            link.classList.remove('active');
-            if (link.getAttribute('href') === currentPath) {
-                link.classList.add('active');
-            }
-        });
-    });
-</script>
 </body>
 </html>

@@ -24,24 +24,24 @@ public class AdminLoginServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
-        String role_ = request.getParameter("role");
+        String role_ = request.getParameter("userRole");
 
         Admin admin = LoginHandler.adminLoginHandler(email, password, role_);
 
         if (admin != null) {
-            String userId = admin.getUserID();
+            String adminId = admin.getUserID();
             String firstName = admin.getFirstName();
             String lastName = admin.getLastName();
             String role = admin.getRole();
             HttpSession session = request.getSession();
-            session.setAttribute("userId", userId);
+            session.setAttribute("adminId", adminId);
             session.setAttribute("firstName", firstName);
             session.setAttribute("lastName", lastName);
             session.setAttribute("role", role);
 
             response.sendRedirect("admin-dashboard");
         } else {
-            request.setAttribute("error", "Login Failed !! Email or Password is Incorrect.");
+            request.setAttribute("error", "Login Failed !! Email or Password or Role is Incorrect.");
             request.getRequestDispatcher("/AdminLogin.jsp").forward(request, response);
         }
     }

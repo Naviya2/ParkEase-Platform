@@ -86,4 +86,56 @@ public class ReservationHandler {
 
         return allReservations;
     }
+
+    public static ArrayList<HashMap<String, String>> getAllReservationsForAdminPanel(String search, String filter) {
+        ArrayList<HashMap<String, String>> allReservations = new ArrayList<>();
+
+        try (Connection conn = Database.getConnection()) {
+            PreparedStatement pst;
+            String getQuery;
+
+            if ((search == null || search.isEmpty()) && (filter == null || filter.isEmpty())) {
+                getQuery = "SELECT * FROM booking";
+                pst = conn.prepareStatement(getQuery);
+
+            } else if ((search == null || search.isEmpty()) && (filter != null && !filter.isEmpty())) {
+                getQuery = "SELECT * FROM booking WHERE status = ?";
+                pst = conn.prepareStatement(getQuery);
+                pst.setString(1, filter);
+
+            } else if ((filter == null || filter.isEmpty()) && (search != null && !search.isEmpty())) {
+                getQuery = "SELECT * FROM booking WHERE reservationId LIKE ?";
+                pst = conn.prepareStatement(getQuery);
+                pst.setString(1, search + "%");
+
+            } else {
+                getQuery = "SELECT * FROM booking WHERE reservationId LIKE ? AND status = ?";
+                pst = conn.prepareStatement(getQuery);
+                pst.setString(1, search + "%");
+                pst.setString(2, filter);
+            }
+
+            ResultSet rs = pst.executeQuery();
+            while (rs.next()) {
+                HashMap<String, String> reservationDetails = new HashMap<>();
+                reservationDetails.put("reservationId", rs.getString("reservationId"));
+                reservationDetails.put("userId", rs.getString("userId"));
+                reservationDetails.put("slotId", rs.getString("slotId"));
+                reservationDetails.put("date", rs.getDate("reservationDate").toString());
+                reservationDetails.put("startTime", rs.getTime("startTime").toString());
+                reservationDetails.put("endTime", rs.getTime("endTime").toString());
+                reservationDetails.put("vehicleType", rs.getString("vehicleType"));
+                reservationDetails.put("vehicleNumber", rs.getString("vehicleNumber"));
+                reservationDetails.put("cost", String.valueOf(rs.getDouble("cost")));
+                reservationDetails.put("status", rs.getString("status"));
+
+                allReservations.add(reservationDetails);
+            }
+        } catch (SQLException e) {
+            System.out.println("Error occurred while loading reservations..\nError: " + e.getMessage());
+        }
+
+        return allReservations;
+    }
+
 }

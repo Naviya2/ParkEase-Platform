@@ -487,16 +487,16 @@
           </label>
           <select class="form-control" id="userRole" name="userRole" required>
             <option value="">Choose your role...</option>
-            <option value="System_Admin" ${param.userRole == 'System_Admin' ? 'selected' : ''}>
+            <option value="System Administrator" ${param.userRole == 'System Administrator' ? 'selected' : ''}>
               <i class="bi bi-gear-wide"></i> System Administrator
             </option>
-            <option value="Finance_Officer" ${param.userRole == 'Finance_Officer' ? 'selected' : ''}>
+            <option value="Finance Officer" ${param.userRole == 'Finance Officer' ? 'selected' : ''}>
               <i class="bi bi-calculator"></i> Finance Officer
             </option>
-            <option value="Customer_Support" ${param.userRole == 'Customer_Support' ? 'selected' : ''}>
+            <option value="Customer Support Executive" ${param.userRole == 'Customer Support Executive' ? 'selected' : ''}>
               <i class="bi bi-headset"></i> Customer Support Executive
             </option>
-            <option value="Parking_Area_Supervisor" ${param.userRole == 'Parking_Area_Supervisor' ? 'selected' : ''}>
+            <option value="Parking Area Supervisor" ${param.userRole == 'Parking Area Supervisor' ? 'selected' : ''}>
               <i class="bi bi-building"></i> Parking Area Supervisor
             </option>
           </select>

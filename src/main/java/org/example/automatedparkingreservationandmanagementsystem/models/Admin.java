@@ -10,7 +10,7 @@ public class Admin extends User {
 
     public Admin(String firstName, String lastName, String email, String password, String contactNumber, LocalDate date, String role) {
         super(firstName, lastName, email, password, contactNumber, date);
-        super.userID =
+        super.userID = generateUserID();
         this.role = role;
     }
 

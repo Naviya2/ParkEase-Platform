@@ -60,7 +60,7 @@
     }
 
     .admin-details h5 { margin: 0; font-weight: 600; }
-    .admin-details p { margin: 0; opacity: 0.9; font-size: 0.9rem; }
+    .admin-details p { margin: 0; opacity: 0.9; font-size: 0.6rem; text-align: center; margin-top: 4px;}
 
     .role-badge {
       background: rgba(255,255,255,0.2);
@@ -171,6 +171,7 @@
     }
 
     .status-active { background: rgba(39, 174, 96, 0.1); color: var(--success-color); }
+    .status-inactive { background: rgba(149, 165, 166, 0.1); color: #95a5a6; }
 
     .btn-action {
       padding: 8px 16px;
@@ -350,13 +351,12 @@
       <div class="col-md-4">
         <div class="admin-info">
           <div class="admin-avatar">
-            ${sessionScope.admin.firstName.charAt(0).toUpperCase()}
+            ${firstName.toUpperCase().charAt(0)}
           </div>
           <div class="admin-details">
-            <h5>${sessionScope.admin.firstName} ${sessionScope.admin.lastName}
-              <span class="role-badge">${sessionScope.admin.role}</span>
-            </h5>
-            <p><i class="bi bi-envelope me-1"></i>${sessionScope.admin.email}</p>
+            <h5>${firstName} ${lastName}</h5>
+            <span class="role-badge">${role}</span>
+            <p><i class="bi bi-person-gear me-1"></i>ID : ${adminId}</p>
           </div>
         </div>
       </div>
@@ -418,6 +418,11 @@
           <i class="bi bi-credit-card me-2"></i>Payments
         </a>
       </li>
+      <li class="nav-item">
+        <a class="nav-link active" href="${pageContext.request.contextPath}/admin/parking-slots">
+          <i class="bi bi-p-square me-2"></i>Parking Slots
+        </a>
+      </li>
     </ul>
   </div>
 </div>
@@ -439,26 +444,16 @@
 
     <!-- Search and Filter -->
     <div class="filter-section">
-      <form action="${pageContext.request.contextPath}/admin-manage-users" method="get">
+      <form action="${pageContext.request.contextPath}/admin/users" method="get">
         <div class="row">
           <div class="col-md-6">
             <div class="position-relative">
-              <input type="text" class="form-control search-input" name="search"
-                     placeholder="Search users by name or email..." value="${param.search}">
+              <label>
+                <input type="text" class="form-control search-input" name="search"
+                       placeholder="Search users by name ..." value="${param.search}">
+              </label>
               <i class="bi bi-search search-icon"></i>
             </div>
-          </div>
-          <div class="col-md-3">
-            <select class="form-select" name="status" onchange="this.form.submit()">
-              <option value="">All Status</option>
-              <option value="ACTIVE" ${param.status == 'ACTIVE' ? 'selected' : ''}>Active</option>
-              <option value="INACTIVE" ${param.status == 'INACTIVE' ? 'selected' : ''}>Inactive</option>
-            </select>
-          </div>
-          <div class="col-md-3">
-            <button type="submit" class="btn btn-admin w-100">
-              <i class="bi bi-funnel me-2"></i>Filter
-            </button>
           </div>
         </div>
       </form>
@@ -474,27 +469,29 @@
             <th>Email</th>
             <th>Contact</th>
             <th>Date Joined</th>
-            <th>Status</th>
             <th>Actions</th>
           </tr>
           </thead>
           <tbody>
           <c:forEach var="user" items="${allUsers}">
             <tr>
-              <td><strong>#${user.userID}</strong></td>
+              <td><strong>#${user.userId}</strong></td>
               <td>${user.firstName} ${user.lastName}</td>
               <td>${user.email}</td>
               <td>${user.contactNumber}</td>
-              <td><fmt:formatDate value="${user.date}" pattern="yyyy-MM-dd"/></td>
-              <td><span class="status-badge status-active">Active</span></td>
+              <td>${user.date}</td>
               <td>
-                <button class="btn btn-action btn-edit" onclick="editUser('${user.userID}', '${user.firstName}', '${user.lastName}', '${user.email}', '${user.contactNumber}')">
+                <button class="btn btn-action btn-edit" onclick="editUser('${user.userId}', '${user.firstName}', '${user.lastName}', '${user.email}', '${user.contactNumber}')">
                   <i class="bi bi-pencil"></i>
                 </button>
-                <a href="${pageContext.request.contextPath}/admin/delete-user?userId=${user.userID}" class="btn btn-action btn-delete"
-                   onclick="return confirm('Are you sure you want to delete this user?')">
-                  <i class="bi bi-trash"></i>
-                </a>
+                <form action="${pageContext.request.contextPath}/admin/users" method="post"
+                      onsubmit="return confirm('Are you sure you want to delete this user?')">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="userId" value="${user.userId}">
+                  <button type="submit" class="btn btn-action btn-delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
               </td>
             </tr>
           </c:forEach>
@@ -521,7 +518,8 @@
         <h5 class="modal-title">Add New User</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form action="${pageContext.request.contextPath}/admin/add-user" method="post">
+      <form action="${pageContext.request.contextPath}/admin/users" method="post">
+        <input type="hidden" class="form-control" id="adminAction" name="action" value="create">
         <div class="modal-body">
           <div class="row">
             <div class="col-md-6">
@@ -571,17 +569,18 @@
         <h5 class="modal-title">Edit User</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form action="${pageContext.request.contextPath}/admin/edit-user" method="post">
+      <form action="${pageContext.request.contextPath}/admin/users" method="post">
+        <input type="hidden" class="form-control" id="adminAction" name="action" value="edit">
         <div class="modal-body">
-          <input type="hidden" name="userId" id="editUserId">
+          <input type="hidden" name="userId" id="editUserId" value="${user.userId}">
           <div class="row">
             <div class="col-md-6">
               <label class="form-label">First Name</label>
-              <input type="text" class="form-control" name="firstName" id="editUserFirstName" required>
+              <input type="text" class="form-control" name="firstName" id="editUserFirstName" readonly>
             </div>
             <div class="col-md-6">
               <label class="form-label">Last Name</label>
-              <input type="text" class="form-control" name="lastName" id="editUserLastName" required>
+              <input type="text" class="form-control" name="lastName" id="editUserLastName" readonly>
             </div>
           </div>
           <div class="row">
@@ -590,8 +589,12 @@
               <input type="email" class="form-control" name="email" id="editUserEmail" required>
             </div>
             <div class="col-md-6">
+              <label class="form-label">Password</label>
+              <input type="password" class="form-control" name="password" id="editUserPassword" required>
+            </div>
+            <div class="col-md-6">
               <label class="form-label">Contact Number</label>
-              <input type="tel" class="form-control" name="contactNumber" id="editUserContact" required>
+              <input type="tel" class="form-control" name="contactNumber" id="editUserContact" readonly>
             </div>
           </div>
         </div>
@@ -600,6 +603,20 @@
           <button type="submit" class="btn btn-admin">Update User</button>
         </div>
       </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="resultModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <div id="resultIcon" style="font-size: 3rem;"></div>
+        <h4 id="resultMessage" class="my-3">${modalMessage}</h4>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+      </div>
     </div>
   </div>
 </div>
@@ -615,5 +632,13 @@
     new bootstrap.Modal(document.getElementById('editUserModal')).show();
   }
 </script>
+<c:if test="${not empty modalMessage}">
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
+      resultModal.show();
+    });
+  </script>
+</c:if>
 </body>
 </html>
