@@ -20,6 +20,17 @@ public class UserReservationsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        reloadSession(request);
+        request.getRequestDispatcher("UserReservations.jsp").forward(request, response);
+
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+
+    }
+
+    public static void reloadSession(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         String userId = (String) session.getAttribute("userId");
         if (userId == null) {
@@ -28,12 +39,5 @@ public class UserReservationsServlet extends HttpServlet {
 
         ArrayList<HashMap<String, String>> allReservations = ReservationHandler.getAllReservations(userId);
         request.setAttribute("userBookings", allReservations);
-        request.getRequestDispatcher("UserReservations.jsp").forward(request, response);
-
-    }
-
-    @Override
-    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-
     }
 }

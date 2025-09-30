@@ -7,7 +7,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class ReviewFileHandler {
+public class ReviewHandler {
     public static boolean createReview(Review review) {
         String reviewId = review.getReviewId();
         String title = review.getReviewTitle();

@@ -7,7 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import org.example.automatedparkingreservationandmanagementsystem.DatabaseHandlers.ReservationHandler;
-import org.example.automatedparkingreservationandmanagementsystem.DatabaseHandlers.ReviewFileHandler;
+import org.example.automatedparkingreservationandmanagementsystem.DatabaseHandlers.ReviewHandler;
 import org.example.automatedparkingreservationandmanagementsystem.models.Review;
 
 import java.io.IOException;
@@ -20,27 +20,7 @@ public class UserReviewsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        HttpSession session = request.getSession(false);
-        String userId = (String) session.getAttribute("userId");
-        String firstName = (String) session.getAttribute("firstName");
-        String lastName = (String) session.getAttribute("lastName");
-
-        request.setAttribute("firstName", firstName);
-        request.setAttribute("lastName", lastName);
-
-
-        //show the slots of completed bookings
-        ArrayList<HashMap<String, String>> userReservations = ReservationHandler.getAllReservations(userId);
-        request.setAttribute("userBookings", userReservations);
-
-        //load current user reviews
-        ArrayList<HashMap<String, String>> userReviews = ReviewFileHandler.getCurrentUserReviews(userId);
-        request.setAttribute("userReviews", userReviews);
-
-        //load all reviews
-        ArrayList<HashMap<String, String>> allReviews = ReviewFileHandler.getAllReviews();
-        request.setAttribute("allReviews", allReviews);
-
+        reloadSession(request);
         request.getRequestDispatcher("/UserReviews.jsp").forward(request, response);
     }
 
@@ -58,7 +38,7 @@ public class UserReviewsServlet extends HttpServlet {
             LocalDate date = LocalDate.now();
 
             Review review = new Review(title, content, userId, slotId, date, rating);
-            boolean addReview = ReviewFileHandler.createReview(review);
+            boolean addReview = ReviewHandler.createReview(review);
 
             if (addReview) {
                 request.setAttribute("successMessage", "Review Created Successfully !");
@@ -68,5 +48,28 @@ public class UserReviewsServlet extends HttpServlet {
         }
 
         request.getRequestDispatcher("/UserReviews.jsp").forward(request,response);
+    }
+
+    public static void reloadSession(HttpServletRequest request)  {
+        HttpSession session = request.getSession(false);
+        String userId = (String) session.getAttribute("userId");
+        String firstName = (String) session.getAttribute("firstName");
+        String lastName = (String) session.getAttribute("lastName");
+
+        request.setAttribute("firstName", firstName);
+        request.setAttribute("lastName", lastName);
+
+
+        //show the slots of completed bookings
+        ArrayList<HashMap<String, String>> userReservations = ReservationHandler.getAllReservations(userId);
+        request.setAttribute("userBookings", userReservations);
+
+        //load current user reviews
+        ArrayList<HashMap<String, String>> userReviews = ReviewHandler.getCurrentUserReviews(userId);
+        request.setAttribute("userReviews", userReviews);
+
+        //load all reviews
+        ArrayList<HashMap<String, String>> allReviews = ReviewHandler.getAllReviews();
+        request.setAttribute("allReviews", allReviews);
     }
 }

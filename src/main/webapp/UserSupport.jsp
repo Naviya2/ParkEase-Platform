@@ -420,21 +420,16 @@
                 </tr>
                 </thead>
                 <tbody>
-                <c:forEach var="ticket" items="${userTickets}">
+                <c:forEach var="ticket" items="${userTickets}" varStatus="loop">
                     <tr>
                         <td><strong>${ticket.ticketId}</strong></td>
                         <td>
-                            <div class="ticket-description" id="desc-${ticket.ticketId}">
+                            <div class="ticket-description" id="desc-${loop.index}">
                                     ${ticket.description}
                             </div>
-                            <c:if test="${fn:length(ticket.description) > 100}">
-                                <button class="btn btn-sm btn-link p-0 mt-1" onclick="toggleDescription('${ticket.ticketId}')">
-                                    Show More
-                                </button>
-                            </c:if>
                         </td>
                         <td>
-              <span class="ticket-status status-${ticket.status.toLowerCase().replace(' ', '-')}">
+              <span class="ticket-status status-${fn:replace(fn:toLowerCase(ticket.status), ' ', '-')}">
                       ${ticket.status}
               </span>
                         </td>
@@ -442,20 +437,21 @@
                         <td>
                             <button type="button" class="btn btn-action btn-view"
                                     data-bs-toggle="modal"
-                                    data-bs-target="#viewTicketModal${ticket.ticketId}">
+                                    data-bs-target="#viewTicketModal${loop.index}">
                                 <i class="bi bi-eye"></i> View
                             </button>
 
                             <c:if test="${ticket.status == 'OPEN' || ticket.status == 'IN_PROGRESS'}">
                                 <button type="button" class="btn btn-action btn-update"
                                         data-bs-toggle="modal"
-                                        data-bs-target="#updateTicketModal${ticket.ticketId}">
+                                        data-bs-target="#updateTicketModal${loop.index}">
                                     <i class="bi bi-pencil"></i> Update
                                 </button>
 
-                                <form action="${pageContext.request.contextPath}/close-ticket" method="post" style="display: inline;">
+                                <form action="${pageContext.request.contextPath}/user-support" method="post" style="display: inline;">
                                     <input type="hidden" name="ticketId" value="${ticket.ticketId}">
-                                    <button type="submit" class="btn btn-action btn-close"
+                                    <input type="hidden" name="ticketAction" value="delete">
+                                    <button type="submit" class="btn btn-danger"
                                             onclick="return confirm('Are you sure you want to close this ticket?')">
                                         <i class="bi bi-x-circle"></i> Close
                                     </button>
@@ -501,9 +497,8 @@
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form action="${pageContext.request.contextPath}/create-ticket" method="post">
+            <form action="${pageContext.request.contextPath}/user-support" method="post">
                 <div class="modal-body">
-                    <input type="hidden" name="createdUser" value="${sessionScope.user.id}">
 
                     <div class="mb-3">
                         <label for="ticketDescription" class="form-label">
@@ -552,7 +547,7 @@
                             <i class="bi bi-p-square me-2"></i>Related Parking Slot (Optional)
                         </label>
                         <select class="form-select" id="relatedSlot" name="relatedSlot">
-                            <option value="">Select a parking slot (if applicable)</option>
+                            <option value="NONE">Select a parking slot (if applicable)</option>
                             <option value="NONE">Not related to any specific slot</option>
                             <c:forEach var="booking" items="${userBookings}">
                                 <option value="${booking.slotId}">Slot ${booking.slotId} - ${booking.vehicleType}</option>
@@ -583,6 +578,7 @@
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                         <i class="bi bi-x-circle me-2"></i>Cancel
                     </button>
+                    <input type="hidden" name="ticketAction" value="create">
                     <button type="submit" class="btn btn-primary">
                         <i class="bi bi-send me-2"></i>Submit Ticket
                     </button>
@@ -593,12 +589,12 @@
 </div>
 
 <!-- View Ticket Modals -->
-<c:forEach var="ticket" items="${userTickets}">
-    <div class="modal fade" id="viewTicketModal${ticket.ticketId}" tabindex="-1" aria-labelledby="viewTicketModalLabel${ticket.ticketId}" aria-hidden="true">
+<c:forEach var="ticket" items="${userTickets}" varStatus="loop">
+    <div class="modal fade" id="viewTicketModal${loop.index}" tabindex="-1" aria-labelledby="viewTicketModalLabel${loop.index}" aria-hidden="true">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="viewTicketModalLabel${ticket.ticketId}">
+                    <h5 class="modal-title" id="viewTicketModalLabel${loop.index}">
                         <i class="bi bi-ticket-detailed me-2"></i>Ticket Details - ${ticket.ticketId}
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -610,15 +606,12 @@
                         </div>
                         <div class="col-md-6">
                             <strong>Status:</strong>
-                            <span class="ticket-status status-${ticket.status.toLowerCase().replace(' ', '-')}">
+                            <span class="ticket-status status-${fn:replace(fn:toLowerCase(ticket.status), ' ', '-')}">
                                     ${ticket.status}
                             </span>
                         </div>
                     </div>
                     <div class="row mb-3">
-                        <div class="col-md-6">
-                            <strong>Created By:</strong> ${user.firstName} ${user.lastName}
-                        </div>
                         <div class="col-md-6">
                             <strong>Date Created:</strong> ${ticket.date}
                         </div>
@@ -657,8 +650,9 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                     <c:if test="${ticket.status == 'OPEN' || ticket.status == 'IN_PROGRESS'}">
-                        <form action="${pageContext.request.contextPath}/close-ticket" method="post" style="display: inline;">
+                        <form action="${pageContext.request.contextPath}/user-support" method="post" style="display: inline;">
                             <input type="hidden" name="ticketId" value="${ticket.ticketId}">
+                            <input type="hidden" name="ticketAction" value="delete">
                             <button type="submit" class="btn btn-danger"
                                     onclick="return confirm('Are you sure you want to close this ticket?')">
                                 <i class="bi bi-x-circle me-2"></i>Close Ticket
@@ -672,25 +666,25 @@
 </c:forEach>
 
 <!-- Update Ticket Modals -->
-<c:forEach var="ticket" items="${userTickets}">
-    <div class="modal fade" id="updateTicketModal${ticket.ticketId}" tabindex="-1" aria-labelledby="updateTicketModalLabel${ticket.ticketId}" aria-hidden="true">
+<c:forEach var="ticket" items="${userTickets}" varStatus="loop">
+    <div class="modal fade" id="updateTicketModal${loop.index}" tabindex="-1" aria-labelledby="updateTicketModalLabel${loop.index}" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="updateTicketModalLabel${ticket.ticketId}">
+                    <h5 class="modal-title" id="updateTicketModalLabel${loop.index}">
                         <i class="bi bi-pencil-square me-2"></i>Update Ticket - ${ticket.ticketId}
                     </h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <form action="${pageContext.request.contextPath}/update-ticket" method="post">
+                <form action="${pageContext.request.contextPath}/user-support" method="post">
                     <div class="modal-body">
                         <input type="hidden" name="ticketId" value="${ticket.ticketId}">
 
                         <div class="mb-3">
-                            <label for="updateDescription${ticket.ticketId}" class="form-label">
+                            <label for="updateDescription${loop.index}" class="form-label">
                                 Additional Information
                             </label>
-                            <textarea class="form-control" id="updateDescription${ticket.ticketId}"
+                            <textarea class="form-control" id="updateDescription${loop.index}"
                                       name="additionalInfo" rows="4"
                                       placeholder="Add any additional information or updates about this issue..."></textarea>
                             <div class="form-text">Provide any new information that might help resolve your issue.</div>
@@ -706,6 +700,7 @@
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
                             <i class="bi bi-x-circle me-2"></i>Cancel
                         </button>
+                        <input type="hidden" name="ticketAction" value="update">
                         <button type="submit" class="btn btn-primary">
                             <i class="bi bi-check-circle me-2"></i>Update Ticket
                         </button>
@@ -720,37 +715,28 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
-    // Function to toggle description visibility
-    function toggleDescription(ticketId) {
-        const descElement = document.getElementById('desc-' + ticketId);
-        const button = descElement.nextElementSibling;
-
-        if (descElement.classList.contains('description-full')) {
-            descElement.classList.remove('description-full');
-            descElement.style.whiteSpace = 'nowrap';
-            descElement.style.overflow = 'hidden';
-            descElement.style.textOverflow = 'ellipsis';
-            button.textContent = 'Show More';
-        } else {
-            descElement.classList.add('description-full');
-            descElement.style.whiteSpace = 'normal';
-            descElement.style.overflow = 'visible';
-            descElement.style.textOverflow = 'clip';
-            button.textContent = 'Show Less';
-        }
-    }
-
-    // Auto-expand descriptions that are initially truncated
     document.addEventListener('DOMContentLoaded', function() {
-        const descriptions = document.querySelectorAll('.ticket-description');
-        descriptions.forEach(desc => {
-            if (desc.scrollWidth > desc.clientWidth) {
-                const ticketId = desc.id.replace('desc-', '');
-                const button = desc.nextElementSibling;
-                if (button && button.tagName === 'BUTTON') {
-                    button.style.display = 'inline';
-                }
-            }
+        console.log('Support Tickets page loaded successfully');
+
+        // Debug: Check if modals are properly initialized
+        const viewButtons = document.querySelectorAll('.btn-view');
+        const updateButtons = document.querySelectorAll('.btn-update');
+
+        console.log(`Found ${viewButtons.length} view buttons and ${updateButtons.length} update buttons`);
+
+        // Add click handlers for debugging
+        viewButtons.forEach((button, index) => {
+            button.addEventListener('click', function() {
+                const target = this.getAttribute('data-bs-target');
+                console.log(`View button ${index} clicked, target: ${target}`);
+            });
+        });
+
+        updateButtons.forEach((button, index) => {
+            button.addEventListener('click', function() {
+                const target = this.getAttribute('data-bs-target');
+                console.log(`Update button ${index} clicked, target: ${target}`);
+            });
         });
     });
 </script>

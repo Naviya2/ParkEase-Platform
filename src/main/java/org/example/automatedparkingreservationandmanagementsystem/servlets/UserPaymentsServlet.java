@@ -17,15 +17,19 @@ public class UserPaymentsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        HttpSession session = request.getSession(false);
-        String userId = (String) session.getAttribute("userId");
-        ArrayList<HashMap<String, String>> allPayments = PaymentHandler.getAllPayments(userId);
-        request.setAttribute("userPayments", allPayments);
+        reloadSession(request);
         request.getRequestDispatcher("/UserPayments.jsp").forward(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
+    }
+
+    public static void reloadSession(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        String userId = (String) session.getAttribute("userId");
+        ArrayList<HashMap<String, String>> allPayments = PaymentHandler.getAllPayments(userId);
+        request.setAttribute("userPayments", allPayments);
     }
 }

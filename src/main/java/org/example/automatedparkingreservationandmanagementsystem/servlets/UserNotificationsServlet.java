@@ -17,16 +17,20 @@ public class UserNotificationsServlet extends HttpServlet {
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
-        HttpSession session = request.getSession(false);
-        String userId = (String) session.getAttribute("userId");
-        ArrayList<HashMap<String, String>> allNotifications = NotificationHandler.getAllNotifications(userId);
-
-        request.setAttribute("notifications", allNotifications);
+        reloadSession(request);
         request.getRequestDispatcher("/UserNotifications.jsp").forward(request, response);
     }
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
 
+    }
+
+    public static void reloadSession(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        String userId = (String) session.getAttribute("userId");
+        ArrayList<HashMap<String, String>> allNotifications = NotificationHandler.getAllNotifications(userId);
+
+        request.setAttribute("notifications", allNotifications);
     }
 }
