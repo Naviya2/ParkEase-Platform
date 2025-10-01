@@ -421,7 +421,7 @@
         </a>
       </li>
       <li class="nav-item">
-        <a class="nav-link active" href="${pageContext.request.contextPath}/admin/parking-slots">
+        <a class="nav-link" href="${pageContext.request.contextPath}/admin/parking-slots">
           <i class="bi bi-p-square me-2"></i>Parking Slots
         </a>
       </li>
@@ -452,7 +452,7 @@
             <label class="form-label">Search by Reservation ID</label>
             <div class="position-relative">
               <input type="text" class="form-control search-input" name="search"
-                     placeholder="Search reservations..." value="${param.search}">
+                     placeholder="Enter Reservation ID Without #..." value="${param.search}">
               <i class="bi bi-search search-icon"></i>
             </div>
           </div>
@@ -501,6 +501,8 @@
               <td>Slot ${reservation.slotId}</td>
               <td>${reservation.date}</td>
               <td>${reservation.startTime} - ${reservation.endTime}</td>
+              <td>${reservation.vehicleType}</td>
+              <td>${reservation.vehicleNumber}</td>
               <td><strong>${reservation.cost}</strong></td>
               <td><span class="status-badge status-${reservation.status.toLowerCase()}">${reservation.status}</span></td>
               <td>

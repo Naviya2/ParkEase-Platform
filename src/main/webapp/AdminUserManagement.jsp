@@ -419,7 +419,7 @@
         </a>
       </li>
       <li class="nav-item">
-        <a class="nav-link active" href="${pageContext.request.contextPath}/admin/parking-slots">
+        <a class="nav-link" href="${pageContext.request.contextPath}/admin/parking-slots">
           <i class="bi bi-p-square me-2"></i>Parking Slots
         </a>
       </li>

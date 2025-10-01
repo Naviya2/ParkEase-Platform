@@ -397,9 +397,9 @@
             <td>${booking.endTime}</td>
             <td>${booking.date}</td>
             <td>
-                                    <span class="booking-status status-${booking.status.toLowerCase().replace(' ', '.')}">
-                                        ${booking.status}
-                                    </span>
+            <span class="booking-status status-${booking.status.toLowerCase().replace(' ', '.')}">
+                ${booking.status}
+            </span>
             </td>
             <td><strong>Rs. ${booking.cost}</strong></td>
             <td>

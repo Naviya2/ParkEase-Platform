@@ -67,7 +67,7 @@ public class ReservationHandler {
             ResultSet rs = pst.executeQuery();
             while(rs.next()) {
                 HashMap<String, String> reservationDetails = new HashMap<>();
-                reservationDetails.put("reservationId", rs.getString("bookingId"));
+                reservationDetails.put("reservationId", rs.getString("bookingID"));
                 reservationDetails.put("userId", rs.getString("userId"));
                 reservationDetails.put("slotId", rs.getString("slotId"));
                 reservationDetails.put("date", rs.getDate("reservationDate").toString());
@@ -104,21 +104,21 @@ public class ReservationHandler {
                 pst.setString(1, filter);
 
             } else if ((filter == null || filter.isEmpty()) && (search != null && !search.isEmpty())) {
-                getQuery = "SELECT * FROM booking WHERE reservationId LIKE ?";
+                getQuery = "SELECT * FROM booking WHERE bookingID LIKE ?";
                 pst = conn.prepareStatement(getQuery);
-                pst.setString(1, search + "%");
+                pst.setString(1, search + '%');
 
             } else {
-                getQuery = "SELECT * FROM booking WHERE reservationId LIKE ? AND status = ?";
+                getQuery = "SELECT * FROM booking WHERE bookingID LIKE ? AND status = ?";
                 pst = conn.prepareStatement(getQuery);
-                pst.setString(1, search + "%");
+                pst.setString(1, search + '%');
                 pst.setString(2, filter);
             }
 
             ResultSet rs = pst.executeQuery();
             while (rs.next()) {
                 HashMap<String, String> reservationDetails = new HashMap<>();
-                reservationDetails.put("reservationId", rs.getString("reservationId"));
+                reservationDetails.put("reservationId", rs.getString("bookingID"));
                 reservationDetails.put("userId", rs.getString("userId"));
                 reservationDetails.put("slotId", rs.getString("slotId"));
                 reservationDetails.put("date", rs.getDate("reservationDate").toString());

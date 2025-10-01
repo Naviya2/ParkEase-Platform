@@ -321,6 +321,11 @@
                     <i class="bi bi-credit-card me-2"></i>Payments
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link" href="${pageContext.request.contextPath}/admin/parking-slots">
+                    <i class="bi bi-p-square me-2"></i>Parking Slots
+                </a>
+            </li>
         </ul>
     </div>
 </div>
