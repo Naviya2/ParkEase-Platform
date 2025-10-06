@@ -503,7 +503,7 @@
               <td>${reservation.startTime} - ${reservation.endTime}</td>
               <td>${reservation.vehicleType}</td>
               <td>${reservation.vehicleNumber}</td>
-              <td><strong>${reservation.cost}</strong></td>
+              <td><strong>Rs. ${reservation.cost}</strong></td>
               <td><span class="status-badge status-${reservation.status.toLowerCase()}">${reservation.status}</span></td>
               <td>
                 <button class="btn btn-action btn-edit" onclick="editReservation('${reservation.reservationId}')">
@@ -551,7 +551,7 @@
               <select class="form-select" name="userId" required>
                 <option value="">Choose a user...</option>
                 <c:forEach var="user" items="${allUsers}">
-                  <option value="${user.userID}">${user.firstName} ${user.lastName} (${user.email})</option>
+                  <option value="${user.userId}">${user.firstName} ${user.lastName} (${user.email})</option>
                 </c:forEach>
               </select>
             </div>
@@ -559,17 +559,20 @@
               <label class="form-label">Select Parking Slot</label>
               <select class="form-select" name="slotId" required>
                 <option value="">Choose a slot...</option>
-                <c:forEach var="slot" items="${availableSlots}">
-                  <option value="${slot.slotId}">Slot ${slot.slotId} - ${slot.location}</option>
+                <c:forEach var="slot" items="${availableSlots}" varStatus="loop">
+                  <option value="${slot.slotId}">
+                    Slot ${slot.slotId} - ${slot.location}
+                  </option>
                 </c:forEach>
               </select>
             </div>
+            <c:forEach var="slot" items="${availableSlots}" varStatus="loop">
+              <input type="hidden" id="slotLocation_${loop.index}" name="slotLocation" value="${slot.location}">
+              <input type="hidden" id="vehicleType_${loop.index}" name="vehicleType" value="${slot.vehicleType}">
+              <input type="hidden" id="rate_${loop.index}" name="slotRate" value="${slot.rate}">
+            </c:forEach>
           </div>
           <div class="row">
-            <div class="col-md-6">
-              <label class="form-label">Reservation Date</label>
-              <input type="date" class="form-control" name="reservationDate" required>
-            </div>
             <div class="col-md-3">
               <label class="form-label">Start Time</label>
               <input type="time" class="form-control" name="startTime" required>
@@ -578,18 +581,17 @@
               <label class="form-label">End Time</label>
               <input type="time" class="form-control" name="endTime" required>
             </div>
+            <div class="mb-3">
+              <label for="vehicleNumber" class="form-label">Vehicle Number</label>
+              <input type="text" class="form-control" id="vehicleNumber" name="vehicleNumber" placeholder="Enter your vehicle number" required>
+            </div>
           </div>
           <div class="row">
             <div class="col-md-6">
-              <label class="form-label">Reservation Cost ($)</label>
-              <input type="number" class="form-control" name="reservationCost" step="0.01" min="0" required>
-            </div>
-            <div class="col-md-6">
               <label class="form-label">Status</label>
               <select class="form-select" name="reservationStatus" required>
-                <option value="ACTIVE">Active</option>
-                <option value="PENDING">Pending</option>
-                <option value="CONFIRMED">Confirmed</option>
+                <option value="Active">Active</option>
+                <option value="On Payment Verification">Pending</option>
               </select>
             </div>
           </div>
@@ -605,11 +607,95 @@
   </div>
 </div>
 
+<!-- Edit Reservation Status Modal -->
+<div class="modal fade" id="editReservationStatusModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Update Reservation Status</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form action="${pageContext.request.contextPath}/admin/reservations" method="post">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Reservation ID</label>
+            <input type="text" class="form-control" id="editStatusReservationId" readonly>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Current Status</label>
+            <input type="text" class="form-control" id="editCurrentStatus" readonly>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">New Status</label>
+            <select class="form-select" id="editNewStatus" name="newReservationStatus" required>
+              <option value="Active">Active</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+              <option value="On Payment Verification">On Payment Verification</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <input type="hidden" name="action" value="edit">
+          <input type="hidden" name="reservationId" id="editStatusReservationIdHidden" value="${reservation.reservationId}">
+          <button type="submit" class="btn btn-admin">Update Status</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="resultModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <div id="resultIcon" style="font-size: 3rem;"></div>
+        <h4 id="resultMessage" class="my-3">${modalMessage}</h4>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   function editReservation(reservationId) {
-    alert('Edit reservation functionality would be implemented here for reservation ID: ' + reservationId);
+    // Find the table row that contains this reservation
+    const rows = document.querySelectorAll('tbody tr');
+    let currentStatus = '';
+
+    // Find the row with the matching reservation ID and get its status
+    rows.forEach(row => {
+      const reservationIdCell = row.querySelector('td strong');
+      if (reservationIdCell && reservationIdCell.textContent === '#' + reservationId) {
+        const statusBadge = row.querySelector('.status-badge');
+        currentStatus = statusBadge.textContent;
+      }
+    });
+
+    // Populate the modal fields
+    document.getElementById('editStatusReservationId').value = '#' + reservationId;
+    document.getElementById('editCurrentStatus').value = currentStatus;
+    document.getElementById('editStatusReservationIdHidden').value = reservationId;
+
+    // Set the current status as selected in the dropdown
+    document.getElementById('editNewStatus').value = currentStatus;
+
+    // Show the modal
+    const modal = new bootstrap.Modal(document.getElementById('editReservationStatusModal'));
+    modal.show();
   }
 </script>
+<c:if test="${not empty modalMessage}">
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
+    resultModal.show();
+  });
+</script>
+</c:if>
 </body>
 </html>

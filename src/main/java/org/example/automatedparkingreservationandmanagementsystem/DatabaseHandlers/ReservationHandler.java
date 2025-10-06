@@ -138,4 +138,51 @@ public class ReservationHandler {
         return allReservations;
     }
 
+    public static boolean editReservationStatus(String reservationId, String status) {
+        try (Connection conn = Database.getConnection()) {
+            String updateQuery = "UPDATE booking SET status = ? WHERE bookingID = ?";
+            PreparedStatement ps = conn.prepareStatement(updateQuery);
+            ps.setString(1, status);
+            ps.setString(2, reservationId);
+            ps.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("Error while editing status of the reservation\nError: "+e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean editReservationDetails(String reservationId, String slotId, LocalTime startTime, LocalTime endTime, double updatedCost) {
+        try (Connection conn = Database.getConnection()) {
+            String updateQuery = "UPDATE booking SET slotId = ?, startTime = ?, endTime = ?, cost = ? WHERE bookingID = ?";
+            PreparedStatement ps = conn.prepareStatement(updateQuery);
+            ps.setString(1, slotId);
+            ps.setTime(2, Time.valueOf(startTime));
+            ps.setTime(3, Time.valueOf(endTime));
+            ps.setDouble(4, updatedCost);
+            ps.setString(5, reservationId);
+            ps.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("Error while editing status of the reservation\nError: "+e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean deleteReservation(String reservationId) {
+        try (Connection conn = Database.getConnection()) {
+            String deleteQuery = "DELETE FROM booking WHERE bookingID = ?";
+            PreparedStatement ps = conn.prepareStatement(deleteQuery);
+            ps.setString(1, reservationId);
+            ps.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("Error while editing status of the reservation\nError: "+e.getMessage());
+            return false;
+        }
+    }
+
 }

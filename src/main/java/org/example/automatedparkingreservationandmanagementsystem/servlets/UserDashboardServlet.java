@@ -73,6 +73,10 @@ public class UserDashboardServlet extends HttpServlet {
 
             if (!vehicleNumber.matches("[A-Za-z0-9- ]+")) {
                 modalMessage = "Error ! Vehicle number can only contain letters, numbers, and hyphen (-).";
+                request.setAttribute("modalMessage", modalMessage);
+                reloadSession(request);
+                request.getRequestDispatcher("/UserDashboard.jsp").forward(request, response);
+                return;
             }
 
             ParkingSlot slot = new ParkingSlot(slotId, vehicleType, slotStatus, slotLocation, rate);

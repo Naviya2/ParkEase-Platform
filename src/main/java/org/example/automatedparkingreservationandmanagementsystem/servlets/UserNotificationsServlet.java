@@ -23,6 +23,32 @@ public class UserNotificationsServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String action = request.getParameter("action");
+
+        if (action.equals("markread")) {
+            String notificationId = request.getParameter("notificationId");
+            String status = "read";
+            boolean updated = NotificationHandler.editStatus(notificationId, status);
+
+            if (updated) {
+                request.setAttribute("successMessage", "Successfully Updated..");
+            } else {
+                request.setAttribute("errorMessage", "Status Not Updated !");
+            }
+
+        } else if (action.equals("delete")) {
+            String notificationId = request.getParameter("notificationId");
+            boolean deleted = NotificationHandler.deleteNotification(notificationId);
+
+            if (deleted) {
+                request.setAttribute("successMessage", "Successfully Deleted..");
+            } else {
+                request.setAttribute("errorMessage", "Deletion Failed !");
+            }
+        }
+
+        reloadSession(request);
+        request.getRequestDispatcher("/UserNotifications.jsp").forward(request, response);
 
     }
 

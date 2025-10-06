@@ -403,17 +403,17 @@
             </td>
             <td><strong>Rs. ${booking.cost}</strong></td>
             <td>
-              <c:if test="${booking.status == 'Reserved' || booking.status == 'On Payment Verification'}">
+              <c:if test="${booking.status == 'Active' || booking.status == 'On Payment Verification'}">
                 <button type="button" class="btn btn-action btn-edit"
                         data-bs-toggle="modal"
-                        data-bs-target="#editModal${booking.id}">
+                        data-bs-target="#editModal${booking.reservationId}">
                   <i class="bi bi-pencil"></i> Edit
                 </button>
                 <form action="${pageContext.request.contextPath}/user-reservations" method="post" style="display: inline;">
-                  <input type="hidden" name="cancelReservationID" value="${booking.id}">
-                  <button type="submit" name="reservationActionType" value="cancel" class="btn btn-action btn-delete"
-                          onclick="return confirm('Are you sure you want to cancel this booking?')">
-                    <i class="bi bi-trash"></i> Cancel
+                  <input type="hidden" name="deleteReservationID" value="${booking.reservationId}">
+                  <button type="submit" name="reservationActionType" value="delete" class="btn btn-action btn-delete"
+                          onclick="return confirm('Are you sure you want to delete this booking?')">
+                    <i class="bi bi-trash"></i> Delete
                   </button>
                 </form>
               </c:if>
@@ -448,24 +448,24 @@
 
 <!-- Edit Booking Modals -->
 <c:forEach var="booking" items="${userBookings}">
-  <div class="modal fade" id="editModal${booking.id}" tabindex="-1" aria-labelledby="editModalLabel${booking.id}" aria-hidden="true">
+  <div class="modal fade" id="editModal${booking.reservationId}" tabindex="-1" aria-labelledby="editModalLabel${booking.reservationId}" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="editModalLabel${booking.id}">
+          <h5 class="modal-title" id="editModalLabel${booking.reservationId}">
             <i class="bi bi-pencil-square me-2"></i>Edit Reservation #${booking.reservationId}
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <form action="${pageContext.request.contextPath}/user-reservations" method="post">
           <div class="modal-body">
-            <input type="hidden" name="editReservationId" value="${booking.id}">
+            <input type="hidden" name="editReservationId" value="${booking.reservationId}">
 
             <div class="mb-3">
-              <label for="editSlotId${booking.id}" class="form-label">
+              <label for="editSlotId${booking.reservationId}" class="form-label">
                 <i class="bi bi-p-square me-2"></i>Parking Slot
               </label>
-              <select class="form-select" id="editSlotId${booking.id}" name="slotId" required>
+              <select class="form-select" id="editSlotId${booking.reservationId}" name="slotId" required>
                 <option value="">Select a parking slot</option>
                 <c:forEach var="slot" items="${availableSlots}">
                   <option value="${slot.slotId}" ${slot.slotId == booking.slotId ? 'selected' : ''}>
@@ -473,25 +473,30 @@
                   </option>
                 </c:forEach>
               </select>
+              <c:forEach var="slot" items="${availableSlots}" varStatus="loop">
+                <input type="hidden" id="slotLocation_${loop.index}" name="slotLocation" value="${slot.location}">
+                <input type="hidden" id="vehicleType_${loop.index}" name="vehicleType" value="${slot.vehicleType}">
+                <input type="hidden" id="rate_${loop.index}" name="slotRate" value="${slot.rate}">
+              </c:forEach>
               <small class="text-muted">Current: Slot ${booking.slotId}</small>
             </div>
 
             <div class="row">
               <div class="col-md-6">
                 <div class="mb-3">
-                  <label for="editStartTime${booking.id}" class="form-label">
+                  <label for="editStartTime${booking.reservationId}" class="form-label">
                     <i class="bi bi-clock me-2"></i>Start Time
                   </label>
-                  <input type="time" class="form-control" id="editStartTime${booking.id}"
+                  <input type="time" class="form-control" id="editStartTime${booking.reservationId}"
                          name="startTime" value="${booking.startTime}" required>
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="mb-3">
-                  <label for="editEndTime${booking.id}" class="form-label">
+                  <label for="editEndTime${booking.reservationId}" class="form-label">
                     <i class="bi bi-clock-history me-2"></i>End Time
                   </label>
-                  <input type="time" class="form-control" id="editEndTime${booking.id}"
+                  <input type="time" class="form-control" id="editEndTime${booking.reservationId}"
                          name="endTime" value="${booking.endTime}" required>
                 </div>
               </div>

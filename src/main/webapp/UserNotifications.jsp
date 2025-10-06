@@ -22,6 +22,8 @@
       --danger-color: #E74C3C;
       --light-bg: #F8F9FA;
       --dark-text: #2C3E50;
+      --read-bg: #f8f9fa;
+      --read-text: #6c757d;
     }
 
     * {
@@ -99,12 +101,23 @@
     }
 
     .notification-item:hover {
-      background-color: #f8f9fa;
+      background-color: #f0f7ff;
     }
 
     .notification-item.unread {
       background-color: #f0f7ff;
       border-left: 4px solid var(--secondary-color);
+    }
+
+    /* ✅ Grayed out read notifications */
+    .notification-item.read {
+      background-color: #e9ecef; /* Gray background for read notifications */
+      border-left: 4px solid #dee2e6;
+      opacity: 0.9;
+    }
+
+    .notification-item.read .notification-icon {
+      opacity: 0.6;
     }
 
     .notification-icon {
@@ -150,14 +163,27 @@
       color: var(--dark-text);
     }
 
+    .notification-item.read .notification-title {
+      color: var(--read-text);
+      font-weight: 500;
+    }
+
     .notification-time {
       color: #6c757d;
       font-size: 0.85rem;
     }
 
+    .notification-item.read .notification-time {
+      color: #adb5bd;
+    }
+
     .notification-message {
       color: #495057;
       margin-bottom: 10px;
+    }
+
+    .notification-item.read .notification-message {
+      color: var(--read-text);
     }
 
     /* Empty State */
@@ -274,7 +300,7 @@
   <!-- Notifications List -->
   <div class="notifications-container">
     <c:forEach var="notification" items="${notifications}">
-      <div class="notification-item ${notification.status ? 'read' : 'unread'}">
+      <div class="notification-item ${notification.status == 'read' ? 'read' : 'unread'}">
         <div class="notification-icon notification-${notification.type}">
           <c:choose>
             <c:when test="${notification.type == 'Reservation'}">
@@ -297,23 +323,21 @@
             <small class="notification-date">${notification.date}</small>
           </div>
           <p class="notification-message">${notification.message}</p>
-          <c:if test="${!notification.status}">
+          <c:if test="${notification.status == 'unread'}">
             <form action="${pageContext.request.contextPath}/user-notifications" method="post" style="display:inline;">
               <input type="hidden" name="action" value="markread">
-              <input type="hidden" name="id" value="${notification.notificationId}">
+              <input type="hidden" name="notificationId" value="${notification.notificationId}">
               <button type="submit" class="btn btn-sm btn-outline-primary">Mark as Read</button>
             </form>
           </c:if>
 
           <form action="${pageContext.request.contextPath}/user-notifications" method="post" style="display:inline;">
             <input type="hidden" name="action" value="delete">
-            <input type="hidden" name="id" value="${notification.notificationId}">
+            <input type="hidden" name="notificationId" value="${notification.notificationId}">
             <button type="submit" class="btn btn-sm btn-outline-danger">
               <i class="bi bi-trash"></i> Delete
             </button>
           </form>
-
-
         </div>
       </div>
     </c:forEach>

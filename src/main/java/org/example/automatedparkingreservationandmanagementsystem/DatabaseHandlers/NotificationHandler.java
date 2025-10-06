@@ -58,9 +58,36 @@ public class NotificationHandler {
                 allNotifications.add(notificationDetails);
             }
         } catch(SQLException e) {
-            System.out.println("Error occurred while loading reservations..\nError: "+e.getMessage());
+            System.out.println("Error occurred while loading notifications..\nError: "+e.getMessage());
         }
 
         return allNotifications;
+    }
+
+    public static boolean editStatus(String notificationId, String status) {
+        try (Connection conn = Database.getConnection()) {
+            String updateQuery = "UPDATE notification SET status = ? WHERE notificationID = ?";
+            PreparedStatement ps = conn.prepareStatement(updateQuery);
+            ps.setString(1, status);
+            ps.setString(2, notificationId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error occurred while editing the status of notification..\nError: "+e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean deleteNotification(String notificationId) {
+        try (Connection conn = Database.getConnection()) {
+            String deleteQuery = "DELETE FROM notification WHERE notificationID = ?";
+            PreparedStatement ps = conn.prepareStatement(deleteQuery);
+            ps.setString(1, notificationId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error occurred while deleting notification..\nError: "+e.getMessage());
+            return false;
+        }
     }
 }

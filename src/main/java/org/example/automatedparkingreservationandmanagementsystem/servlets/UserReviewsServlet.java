@@ -47,6 +47,7 @@ public class UserReviewsServlet extends HttpServlet {
             }
         }
 
+        reloadSession(request);
         request.getRequestDispatcher("/UserReviews.jsp").forward(request,response);
     }
 
