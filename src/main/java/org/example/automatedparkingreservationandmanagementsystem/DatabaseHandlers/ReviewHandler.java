@@ -52,7 +52,7 @@ public class ReviewHandler {
             ResultSet rs = pst.executeQuery();
             while(rs.next()) {
                 HashMap<String, String> reviewDetails = new HashMap<>();
-                reviewDetails.put("feedbackId", rs.getString("feedbackId"));
+                reviewDetails.put("reviewId", rs.getString("feedbackId"));
                 reviewDetails.put("title", rs.getString("feedbackTitle"));
                 reviewDetails.put("userId", rs.getString("submittedUser"));
                 reviewDetails.put("slotId", rs.getString("slotId"));
@@ -80,7 +80,7 @@ public class ReviewHandler {
 
             while(rs.next()) {
                 HashMap<String, String> reviewDetails = new HashMap<>();
-                reviewDetails.put("feedbackId", rs.getString("feedbackId"));
+                reviewDetails.put("reviewId", rs.getString("feedbackId"));
                 reviewDetails.put("title", rs.getString("feedbackTitle"));
                 reviewDetails.put("userId", rs.getString("submittedUser"));
                 reviewDetails.put("slotId", rs.getString("slotId"));
@@ -96,5 +96,33 @@ public class ReviewHandler {
         }
 
         return allReviews;
+    }
+
+    public static boolean editReview(String reviewId, int rating, String content) {
+        try (Connection conn = Database.getConnection()) {
+            String updateQuery = "UPDATE feedback SET rating = ?, description = ? WHERE feedbackId = ?";
+            PreparedStatement ps = conn.prepareStatement(updateQuery);
+            ps.setInt(1, rating);
+            ps.setString(2, content);
+            ps.setString(3, reviewId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error occurred while editing the review..\nError: "+e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean deleteReview(String reviewId) {
+        try (Connection conn = Database.getConnection()) {
+            String deleteQuery = "DELETE FROM feedback WHERE feedbackId = ?";
+            PreparedStatement ps = conn.prepareStatement(deleteQuery);
+            ps.setString(1, reviewId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error occurred while deleting review..\nError: "+e.getMessage());
+            return false;
+        }
     }
 }

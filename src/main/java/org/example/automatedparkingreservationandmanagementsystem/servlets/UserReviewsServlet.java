@@ -45,6 +45,29 @@ public class UserReviewsServlet extends HttpServlet {
             } else {
                 request.setAttribute("errorMessage", "Review Creation Failed! Try Again...");
             }
+        } else if (action.equals("edit")) {
+            String reviewId = request.getParameter("reviewId");
+            String rating = request.getParameter("rating");
+            String content = request.getParameter("content");
+            System.out.println(reviewId);
+
+            boolean edited = ReviewHandler.editReview(reviewId, Integer.parseInt(rating), content);
+
+            if (edited) {
+                request.setAttribute("successMessage", "Review Edited Successfully !");
+            } else {
+                request.setAttribute("errorMessage", "Review Not Edited! Try Again...");
+            }
+        } else if (action.equals("delete")) {
+            String reviewId = request.getParameter("reviewId");
+
+            boolean deleted = ReviewHandler.deleteReview(reviewId);
+
+            if (deleted) {
+                request.setAttribute("successMessage", "Review Deleted Successfully !");
+            } else {
+                request.setAttribute("errorMessage", "Review Deletion Failed! Try Again...");
+            }
         }
 
         reloadSession(request);

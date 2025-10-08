@@ -405,7 +405,7 @@
     </h5>
 
     <div class="reviews-container">
-      <c:forEach var="review" items="${userReviews}">
+      <c:forEach var="review" items="${userReviews}" varStatus="status">
         <div class="review-card user-review">
           <div class="review-header">
             <div class="reviewer-info">
@@ -425,7 +425,7 @@
             <div class="review-actions">
               <small class="review-date">${review.date}</small>
               <button type="button" class="btn btn-sm btn-outline-primary ms-2"
-                      data-bs-toggle="modal" data-bs-target="#editReviewModal${review.reviewId}">
+                      data-bs-toggle="modal" data-bs-target="#editModal${status.index}">
                 <i class="bi bi-pencil"></i> Edit
               </button>
               <form action="${pageContext.request.contextPath}/user-reviews" method="post" style="display: inline;">
@@ -580,12 +580,12 @@
 </div>
 
 <!-- Edit Review Modals -->
-<c:forEach var="review" items="${userReviews}">
-  <div class="modal fade" id="editReviewModal${review.reviewId}" tabindex="-1" aria-labelledby="editReviewModalLabel${review.reviewId}" aria-hidden="true">
+<c:forEach var="review" items="${userReviews}" varStatus="status">
+  <div class="modal fade" id="editModal${status.index}" tabindex="-1" aria-labelledby="editModalLabel${status.index}" aria-hidden="true">
     <div class="modal-dialog">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="editReviewModalLabel${review.reviewId}">
+          <h5 class="modal-title" id="editModalLabel${status.index}">
             <i class="bi bi-pencil-square me-2"></i>Edit Your Review
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -620,20 +620,20 @@
             <div class="mb-4 text-center">
               <h5>Update Your Rating</h5>
               <div class="star-rating">
-                <input type="radio" id="editStar5-${review.reviewId}" name="rating" value="5" ${review.rating == 5 ? 'checked' : ''}>
-                <label for="editStar5-${review.reviewId}" title="5 stars"><i class="bi bi-star-fill"></i></label>
+                <input type="radio" id="editStar5-${status.index}" name="rating" value="5" ${review.rating == 5 ? 'checked' : ''} required>
+                <label for="editStar5-${status.index}" title="5 stars"><i class="bi bi-star-fill"></i></label>
 
-                <input type="radio" id="editStar4-${review.reviewId}" name="rating" value="4" ${review.rating == 4 ? 'checked' : ''}>
-                <label for="editStar4-${review.reviewId}" title="4 stars"><i class="bi bi-star-fill"></i></label>
+                <input type="radio" id="editStar4-${status.index}" name="rating" value="4" ${review.rating == 4 ? 'checked' : ''}>
+                <label for="editStar4-${status.index}" title="4 stars"><i class="bi bi-star-fill"></i></label>
 
-                <input type="radio" id="editStar3-${review.reviewId}" name="rating" value="3" ${review.rating == 3 ? 'checked' : ''}>
-                <label for="editStar3-${review.reviewId}" title="3 stars"><i class="bi bi-star-fill"></i></label>
+                <input type="radio" id="editStar3-${status.index}" name="rating" value="3" ${review.rating == 3 ? 'checked' : ''}>
+                <label for="editStar3-${status.index}" title="3 stars"><i class="bi bi-star-fill"></i></label>
 
-                <input type="radio" id="editStar2-${review.reviewId}" name="rating" value="2" ${review.rating == 2 ? 'checked' : ''}>
-                <label for="editStar2-${review.reviewId}" title="2 stars"><i class="bi bi-star-fill"></i></label>
+                <input type="radio" id="editStar2-${status.index}" name="rating" value="2" ${review.rating == 2 ? 'checked' : ''}>
+                <label for="editStar2-${status.index}" title="2 stars"><i class="bi bi-star-fill"></i></label>
 
-                <input type="radio" id="editStar1-${review.reviewId}" name="rating" value="1" ${review.rating == 1 ? 'checked' : ''}>
-                <label for="editStar1-${review.reviewId}" title="1 star"><i class="bi bi-star-fill"></i></label>
+                <input type="radio" id="editStar1-${status.index}" name="rating" value="1" ${review.rating == 1 ? 'checked' : ''}>
+                <label for="editStar1-${status.index}" title="1 star"><i class="bi bi-star-fill"></i></label>
               </div>
             </div>
 
