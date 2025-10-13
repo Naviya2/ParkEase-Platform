@@ -1,9 +1,8 @@
 package org.example.automatedparkingreservationandmanagementsystem.DatabaseHandlers;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 
@@ -50,5 +49,43 @@ public class ParkingSlotHandler {
             System.out.println("Error : "+e.getMessage());
         }
         return allSlots;
+    }
+
+    public static void slotStatusUpdater() {
+        Time currentTime = Time.valueOf(LocalTime.now());
+        Date currentDate = Date.valueOf(LocalDate.now());
+
+        try(Connection conn = Database.getConnection()) {
+            String query = "SELECT slotId, reservationDate, startTime, endTime FROM booking WHERE reservationDate = ?";
+            PreparedStatement ps = conn.prepareStatement(query);
+            ps.setDate(1, currentDate);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs != null) {
+                while (rs.next()) {
+                    String slotId = rs.getString("slotId");
+                    Time startTime = rs.getTime("startTime");
+                    Time endTime = rs.getTime("endTime");
+
+                    String updateSlotStatusQuery = "UPDATE parkingslot SET status = ? WHERE slotId = ?";
+                    PreparedStatement ps2 = conn.prepareStatement(updateSlotStatusQuery);
+                    
+                    if (currentTime.after(startTime) && currentTime.before(endTime)) {
+                        ps2.setString(1, "OCCUPIED");
+                        ps2.setString(2, slotId);
+                    } else {
+                        ps2.setString(1, "AVAILABLE");
+                        ps2.setString(2, slotId);
+                    }
+                    ps2.executeUpdate();
+                }
+            } else {
+                System.out.println("No bookings found on "+currentDate+" !");
+            }
+
+
+        } catch (SQLException e) {
+            System.out.println("Error: "+e.getMessage());
+        }
     }
 }

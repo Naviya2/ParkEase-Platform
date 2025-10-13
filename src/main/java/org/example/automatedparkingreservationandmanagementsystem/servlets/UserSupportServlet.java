@@ -55,10 +55,29 @@ public class UserSupportServlet extends HttpServlet {
             Notification notification = new Notification(userId, "Reservation", notificationMessage, "unread", date);
             NotificationHandler.createNotification(notification);
 
-            reloadSession(request);
-            request.getRequestDispatcher("/UserSupport.jsp").forward(request, response);
+        } else if (action.equals("update")) {
+            String ticketId = request.getParameter("ticketId");
+            String description = request.getParameter("additionalInfo");
 
+            boolean updated = SupportTicketsHandler.editTicket(ticketId, description);
+            if (updated) {
+                request.setAttribute("successMessage", "Ticket Updated Successfully !\nWait for the Response from our team ...");
+            } else {
+                request.setAttribute("errorMessage", "Ticket Update Failed !\nTry Again....");
+            }
+
+        } else if (action.equals("delete")) {
+            String ticketId = request.getParameter("ticketId");
+            boolean deleted = SupportTicketsHandler.deleteTicket(ticketId);
+            if (deleted) {
+                request.setAttribute("successMessage", "Ticket Deleted Successfully !");
+            } else {
+                request.setAttribute("errorMessage", "Ticket Deletion Failed !\nTry Again....");
+            }
         }
+
+        reloadSession(request);
+        request.getRequestDispatcher("/UserSupport.jsp").forward(request, response);
     }
 
     public static void reloadSession(HttpServletRequest request) {

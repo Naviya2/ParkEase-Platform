@@ -23,7 +23,20 @@ public class UserPaymentsServlet extends HttpServlet {
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
+        String action = request.getParameter("action");
+        if (action.equals("delete")) {
+            String paymentId = request.getParameter("paymentId");
+            String reservationId = request.getParameter("reservationId");
 
+            boolean deleted = PaymentHandler.deletePayment(paymentId, reservationId);
+            if (deleted) {
+                request.setAttribute("successMessage", "Both Payment and Reservation Deleted Successfully!");
+            } else {
+                request.setAttribute("errorMessage", "Deletion Failed !");
+            }
+            reloadSession(request);
+            request.getRequestDispatcher("/UserPayments.jsp").forward(request, response);
+        }
     }
 
     public static void reloadSession(HttpServletRequest request) {

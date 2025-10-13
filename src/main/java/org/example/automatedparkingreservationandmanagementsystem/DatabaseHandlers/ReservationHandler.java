@@ -27,10 +27,7 @@ public class ReservationHandler {
 
         try(Connection conn = Database.getConnection()) {
             String createQuery = "INSERT INTO booking (bookingID, userId, slotId, reservationDate, startTime, endTime, vehicleType, vehicleNumber, cost, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-            String updateSlotStatusQuery = "UPDATE parkingslot SET status = ? WHERE slotId = ?";
-
             PreparedStatement pst1 = conn.prepareStatement(createQuery);
-            PreparedStatement pst2 = conn.prepareStatement(updateSlotStatusQuery);
 
             pst1.setString(1, reservationId);
             pst1.setString(2, userId);
@@ -43,15 +40,11 @@ public class ReservationHandler {
             pst1.setDouble(9, reservationCost);
             pst1.setString(10, reservationStatus);
 
-            pst2.setString(1, "OCCUPIED");
-            pst2.setString(2, slotId);
-
             pst1.executeUpdate();
-            pst2.executeUpdate();
             created = true;
 
         } catch (SQLException e) {
-            System.out.println("Error Occured while Creating Reservation !\n Error : "+e.getMessage());
+            System.out.println("Error Occurred while Creating Reservation !\n Error : "+e.getMessage());
         }
         return created;
     }

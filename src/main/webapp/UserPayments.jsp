@@ -8,9 +8,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Payment History - Parking Management System</title>
 
-  <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <!-- Bootstrap Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
 
   <style>
@@ -347,6 +345,7 @@
           <th>Payment Method</th>
           <th>Status</th>
           <th>Receipt</th>
+          <th>Actions</th>
         </tr>
         </thead>
         <tbody>
@@ -370,6 +369,17 @@
                   <i class="bi bi-eye"></i> View Slip
                 </a>
             </td>
+            <td>
+              <form action="${pageContext.request.contextPath}/user-payments" method="post">
+                <input type="hidden" name="action" value="delete">
+                <input type="hidden" name="paymentId" value="${payment.paymentId}">
+                <input type="hidden" name="reservationId" value="${payment.reservationId}">
+                <button type="submit" class="btn btn-danger"
+                        onclick="return confirm('Deleting payment record will also delete the Reservation automatically. Are you sure you want to delete the payment?')">
+                  <i class="bi bi-x-circle"></i> Delete
+                </button>
+              </form>
+            </td>
           </tr>
         </c:forEach>
         </tbody>
@@ -390,7 +400,6 @@
   </c:if>
 </div>
 
-<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

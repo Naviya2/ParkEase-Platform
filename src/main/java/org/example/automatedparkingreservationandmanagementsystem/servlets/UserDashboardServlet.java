@@ -112,6 +112,9 @@ public class UserDashboardServlet extends HttpServlet {
     }
 
     public static void reloadSession(HttpServletRequest request) {
+        //update slot statuses by checking with the current time
+        ParkingSlotHandler.slotStatusUpdater();
+
         HttpSession session = request.getSession();
         String userId = (String) session.getAttribute("userId");
         String firstName = (String) session.getAttribute("firstName");

@@ -125,4 +125,31 @@ public class ReviewHandler {
             return false;
         }
     }
+
+    public static HashMap<String, Object> reviewStats() {
+        HashMap<String, Object> stats = new HashMap<>();
+
+        try(Connection conn = Database.getConnection()) {
+            String query = "SELECT COUNT(*) AS reviewsCount, SUM(rating) AS sumRate FROM feedback";
+            PreparedStatement ps = conn.prepareStatement(query);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                stats.put("totalReviews", rs.getInt("reviewsCount"));
+                int rating = rs.getInt("sumRate");
+                double average = (double) rating / rs.getInt("reviewsCount");
+                stats.put("averageRating", average);
+            }
+
+            String query2 = "SELECT COUNT(*) FROM feedback  WHERE rating = ?";
+            PreparedStatement ps2 = conn.prepareStatement(query2);
+            ps2.setInt(1, 5);
+            ResultSet rs2 = ps2.executeQuery();
+            if (rs2.next()) {
+                stats.put("fiveStarReviews", rs2.getInt(1));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error occurred while getting review stats \nError: "+e.getMessage());
+        }
+        return stats;
+    }
 }

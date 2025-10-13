@@ -97,4 +97,31 @@ public class SupportTicketsHandler {
 
         return allTickets;
     }
+
+    public static boolean editTicket(String ticketId, String content) {
+        try (Connection conn = Database.getConnection()) {
+            String updateQuery = "UPDATE supportticket SET description = ? WHERE ticketID = ?";
+            PreparedStatement ps = conn.prepareStatement(updateQuery);
+            ps.setString(1, content);
+            ps.setString(2, ticketId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error occurred while editing the support ticket..\nError: "+e.getMessage());
+            return false;
+        }
+    }
+
+    public static boolean deleteTicket(String ticketId) {
+        try (Connection conn = Database.getConnection()) {
+            String deleteQuery = "DELETE FROM supportticket WHERE ticketID = ?";
+            PreparedStatement ps = conn.prepareStatement(deleteQuery);
+            ps.setString(1, ticketId);
+            ps.executeUpdate();
+            return true;
+        } catch (SQLException e) {
+            System.out.println("Error occurred while deleting support ticket..\nError: "+e.getMessage());
+            return false;
+        }
+    }
 }

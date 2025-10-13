@@ -453,7 +453,7 @@
                                     <input type="hidden" name="ticketAction" value="delete">
                                     <button type="submit" class="btn btn-danger"
                                             onclick="return confirm('Are you sure you want to close this ticket?')">
-                                        <i class="bi bi-x-circle"></i> Close
+                                        <i class="bi bi-x-circle"></i> Delete
                                     </button>
                                 </form>
                             </c:if>
@@ -625,7 +625,6 @@
                         </div>
                     </div>
 
-                    <!-- Response Section (Would be populated from backend) -->
                     <div class="mb-3">
                         <strong>Support Response:</strong>
                         <div class="card mt-2">
@@ -692,8 +691,7 @@
 
                         <div class="alert alert-warning">
                             <i class="bi bi-exclamation-triangle me-2"></i>
-                            <strong>Note:</strong> Adding updates will reopen the ticket if it was closed and
-                            notify our support team about the new information.
+                            <strong>Note:</strong> You can only change ticket's description.
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -711,20 +709,17 @@
     </div>
 </c:forEach>
 
-<!-- Bootstrap JS -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
     document.addEventListener('DOMContentLoaded', function() {
         console.log('Support Tickets page loaded successfully');
 
-        // Debug: Check if modals are properly initialized
         const viewButtons = document.querySelectorAll('.btn-view');
         const updateButtons = document.querySelectorAll('.btn-update');
 
         console.log(`Found ${viewButtons.length} view buttons and ${updateButtons.length} update buttons`);
 
-        // Add click handlers for debugging
         viewButtons.forEach((button, index) => {
             button.addEventListener('click', function() {
                 const target = this.getAttribute('data-bs-target');

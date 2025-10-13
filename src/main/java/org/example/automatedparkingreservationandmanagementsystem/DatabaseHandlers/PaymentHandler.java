@@ -72,4 +72,26 @@ public class PaymentHandler {
 
         return allPayments;
     }
+
+    public static boolean deletePayment(String paymentId, String reservationId) {
+        try(Connection conn = Database.getConnection()) {
+            String deletePaymentQuery = "DELETE FROM payment WHERE paymentId = ?";
+            String deleteReservationQuery = "DELETE FROM booking WHERE bookingID = ?";
+
+            PreparedStatement ps1 = conn.prepareStatement(deletePaymentQuery);
+            PreparedStatement ps2 = conn.prepareStatement(deleteReservationQuery);
+
+            ps1.setString(1, paymentId);
+            ps2.setString(1, reservationId);
+
+            ps1.executeUpdate();
+            ps2.executeUpdate();
+
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("Error occurred while deleting the payment record! \nError: "+e.getMessage());
+            return false;
+        }
+    }
 }

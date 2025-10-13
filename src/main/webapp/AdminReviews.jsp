@@ -387,13 +387,12 @@
             <div class="col-md-4">
                 <div class="admin-info">
                     <div class="admin-avatar">
-                        ${sessionScope.admin.firstName.charAt(0).toUpperCase()}
+                        ${firstName.toUpperCase().charAt(0)}
                     </div>
                     <div class="admin-details">
-                        <h5>${sessionScope.admin.firstName} ${sessionScope.admin.lastName}
-                            <span class="role-badge">${sessionScope.admin.role}</span>
-                        </h5>
-                        <p><i class="bi bi-envelope me-1"></i>${sessionScope.admin.email}</p>
+                        <h5>${firstName} ${lastName}</h5>
+                        <span class="role-badge">${role}</span>
+                        <p><i class="bi bi-person-gear me-1"></i>ID : ${adminId}</p>
                     </div>
                 </div>
             </div>
@@ -474,42 +473,26 @@
                 </a>
                 <h3 class="mb-0">User Reviews Management</h3>
             </div>
-            <div class="d-flex gap-2">
-                <select class="form-select" style="width: auto;" onchange="filterReviews(this.value)">
-                    <option value="">All Ratings</option>
-                    <option value="5">5 Stars</option>
-                    <option value="4">4 Stars</option>
-                    <option value="3">3 Stars</option>
-                    <option value="2">2 Stars</option>
-                    <option value="1">1 Star</option>
-                </select>
-            </div>
         </div>
 
         <!-- Reviews Statistics -->
         <div class="row mb-4">
             <div class="col-md-3">
                 <div class="admin-card text-center">
-                    <h4 class="text-warning">${totalReviews}</h4>
+                    <h4 class="text-warning">${stats.totalReviews}</h4>
                     <p class="mb-0">Total Reviews</p>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="admin-card text-center">
-                    <h4 class="text-success">${averageRating}</h4>
+                    <h4 class="text-success">${stats.averageRating}</h4>
                     <p class="mb-0">Average Rating</p>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="admin-card text-center">
-                    <h4 class="text-primary">${fiveStarReviews}</h4>
+                    <h4 class="text-primary">${stats.fiveStarReviews}</h4>
                     <p class="mb-0">5-Star Reviews</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="admin-card text-center">
-                    <h4 class="text-info">${reviewsThisMonth}</h4>
-                    <p class="mb-0">This Month</p>
                 </div>
             </div>
         </div>
@@ -522,10 +505,10 @@
                         <div class="review-header">
                             <div class="reviewer-info">
                                 <div class="reviewer-avatar">
-                                        ${review.reviewCreatedUser.charAt(0).toUpperCase()}
+                                        U
                                 </div>
                                 <div>
-                                    <div class="reviewer-name">${review.reviewCreatedUser}</div>
+                                    <div class="reviewer-name">${review.userId}</div>
                                     <div class="rating-display">
                                         <c:forEach begin="1" end="5" var="i">
                                             <i class="bi ${i <= review.rating ? 'bi-star-fill' : 'bi-star'} rating-star"></i>
@@ -534,71 +517,22 @@
                                 </div>
                             </div>
                             <div class="review-meta">
-                                <fmt:formatDate value="${review.date}" pattern="MMM dd, yyyy"/>
+                                ${review.date}
                             </div>
                         </div>
-                        <div class="review-title">${review.reviewTitle}</div>
-                        <p class="review-text">${review.reviewContent.length() > 100 ? review.reviewContent.substring(0, 100).concat('...') : review.reviewContent}</p>
+                        <div class="review-title">${review.title}</div>
+                        <p class="review-text">${review.content.length() > 100 ? review.content.substring(0, 100).concat('...') : review.content}</p>
                         <div class="d-flex justify-content-between align-items-center">
                             <small class="text-muted">#${review.reviewId}</small>
                             <div>
-                                <button class="btn btn-action btn-view" onclick="viewReview('${review.reviewId}', '${review.reviewTitle}', '${review.reviewContent}', '${review.reviewCreatedUser}', '${review.rating}', '${review.date}')">
+                                <button class="btn btn-action btn-view" onclick="viewReview('${review.reviewId}', '${review.title}', '${review.content}', '${review.userId}', '${review.rating}', '${review.date}')">
                                     <i class="bi bi-eye"></i>
                                 </button>
-                                <a href="${pageContext.request.contextPath}/admin/delete-review?reviewId=${review.reviewId}" class="btn btn-action btn-delete"
-                                   onclick="return confirm('Are you sure you want to delete this review?')">
-                                    <i class="bi bi-trash"></i>
-                                </a>
                             </div>
                         </div>
                     </div>
                 </div>
             </c:forEach>
-        </div>
-
-        <!-- Table View -->
-        <div class="admin-table">
-            <div class="table-responsive">
-                <table class="table">
-                    <thead>
-                    <tr>
-                        <th>Review ID</th>
-                        <th>User</th>
-                        <th>Title</th>
-                        <th>Rating</th>
-                        <th>Date</th>
-                        <th>Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <c:forEach var="review" items="${allReviews}">
-                        <tr>
-                            <td><strong>#${review.reviewId}</strong></td>
-                            <td>${review.reviewCreatedUser}</td>
-                            <td>${review.reviewTitle}</td>
-                            <td>
-                                <div class="rating-display">
-                                    <c:forEach begin="1" end="5" var="i">
-                                        <i class="bi ${i <= review.rating ? 'bi-star-fill' : 'bi-star'} rating-star"></i>
-                                    </c:forEach>
-                                    <span class="rating-text">${review.rating}/5</span>
-                                </div>
-                            </td>
-                            <td><fmt:formatDate value="${review.date}" pattern="yyyy-MM-dd"/></td>
-                            <td>
-                                <button class="btn btn-action btn-view" onclick="viewReview('${review.reviewId}', '${review.reviewTitle}', '${review.reviewContent}', '${review.reviewCreatedUser}', '${review.rating}', '${review.date}')">
-                                    <i class="bi bi-eye"></i>
-                                </button>
-                                <a href="${pageContext.request.contextPath}/admin/delete-review?reviewId=${review.reviewId}" class="btn btn-action btn-delete"
-                                   onclick="return confirm('Are you sure you want to delete this review?')">
-                                    <i class="bi bi-trash"></i>
-                                </a>
-                            </td>
-                        </tr>
-                    </c:forEach>
-                    </tbody>
-                </table>
-            </div>
         </div>
 
         <c:if test="${empty allReviews}">
@@ -679,17 +613,6 @@
         });
 
         new bootstrap.Modal(document.getElementById('viewReviewModal')).show();
-    }
-
-    function filterReviews(rating) {
-        // This would filter reviews by rating
-        console.log('Filter reviews by rating:', rating);
-        // You would typically make an AJAX call or form submission here
-        if (rating) {
-            window.location.href = '${pageContext.request.contextPath}/admin/reviews?rating=' + rating;
-        } else {
-            window.location.href = '${pageContext.request.contextPath}/admin/reviews';
-        }
     }
 </script>
 </body>

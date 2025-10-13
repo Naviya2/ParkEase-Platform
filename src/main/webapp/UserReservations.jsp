@@ -421,8 +421,8 @@
                 <button class="btn btn-action btn-edit" disabled>
                   <i class="bi bi-pencil"></i> Edit
                 </button>
-                <button class="btn btn-action btn-delete" disabled>
-                  <i class="bi bi-trash"></i> Cancel
+                <button class="btn btn-action btn-delete">
+                  <i class="bi bi-trash"></i> Delete
                 </button>
               </c:if>
             </td>

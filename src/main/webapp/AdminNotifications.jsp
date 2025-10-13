@@ -491,34 +491,6 @@
       </button>
     </div>
 
-    <!-- Notification Statistics -->
-    <div class="row mb-4">
-      <div class="col-md-3">
-        <div class="admin-card text-center">
-          <h4 class="text-success">${activeNotificationsCount}</h4>
-          <p class="mb-0">Active</p>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="admin-card text-center">
-          <h4 class="text-warning">${scheduledNotificationsCount}</h4>
-          <p class="mb-0">Scheduled</p>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="admin-card text-center">
-          <h4 class="text-info">${draftNotificationsCount}</h4>
-          <p class="mb-0">Drafts</p>
-        </div>
-      </div>
-      <div class="col-md-3">
-        <div class="admin-card text-center">
-          <h4 class="text-primary">${totalNotificationsCount}</h4>
-          <p class="mb-0">Total</p>
-        </div>
-      </div>
-    </div>
-
     <!-- Notifications Grid View -->
     <div class="row mb-4">
       <c:forEach var="notification" items="${allNotifications}">
@@ -574,12 +546,13 @@
               <td><span class="notification-type type-${notification.notificationType.toLowerCase()}">${notification.notificationType}</span></td>
               <td>${notification.message.length() > 60 ? notification.message.substring(0, 60).concat('...') : notification.message}</td>
               <td><span class="status-badge status-${notification.notificationStatus.toLowerCase()}">${notification.notificationStatus}</span></td>
-              <td><fmt:formatDate value="${notification.date}" pattern="yyyy-MM-dd"/></td>
+              <td>${notification.date}</td>
               <td>
                 <button class="btn btn-action btn-view" onclick="viewNotification('${notification.notificationId}', '${notification.notificationType}', '${notification.message}', '${notification.notificationStatus}', '${notification.date}')">
                   <i class="bi bi-eye"></i>
                 </button>
-                <a href="${pageContext.request.contextPath}/admin/delete-notification?notificationId=${notification.notificationId}" class="btn btn-action btn-delete"
+                <input type="hidden" name="action" value="delete">
+                <a href="${pageContext.request.contextPath}/admin/notification" class="btn btn-action btn-delete"
                    onclick="return confirm('Are you sure you want to delete this notification?')">
                   <i class="bi bi-trash"></i>
                 </a>
@@ -609,7 +582,8 @@
         <h5 class="modal-title">Create New Notification</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form action="${pageContext.request.contextPath}/admin/create-notification" method="post">
+      <form action="${pageContext.request.contextPath}/admin/notification" method="post">
+        <input type="hidden" name="action" value="create">
         <div class="modal-body">
           <div class="row">
             <div class="col-md-6">
@@ -644,14 +618,6 @@
           <div class="mb-3">
             <label class="form-label">Notification Message</label>
             <textarea class="form-control" name="message" rows="4" placeholder="Enter notification message..." required></textarea>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Status</label>
-            <select class="form-select" name="notificationStatus" required>
-              <option value="ACTIVE">Active</option>
-              <option value="DRAFT">Draft</option>
-              <option value="SCHEDULED">Scheduled</option>
-            </select>
           </div>
         </div>
         <div class="modal-footer">
