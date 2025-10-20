@@ -60,7 +60,7 @@
         }
 
         .admin-details h5 { margin: 0; font-weight: 600; }
-        .admin-details p { margin: 0; opacity: 0.9; font-size: 0.9rem; }
+        .admin-details p { margin: 0; opacity: 0.9; font-size: 0.6rem; margin-top: 4px;}
 
         .role-badge {
             background: rgba(255,255,255,0.2);
@@ -68,7 +68,7 @@
             border-radius: 15px;
             font-size: 0.8rem;
             font-weight: 600;
-            margin-left: 10px;
+            margin-left: 0;
         }
 
         .brand-title {
@@ -418,13 +418,12 @@
             <div class="col-md-4">
                 <div class="admin-info">
                     <div class="admin-avatar">
-                        ${sessionScope.admin.firstName.charAt(0).toUpperCase()}
+                        ${firstName.toUpperCase().charAt(0)}
                     </div>
                     <div class="admin-details">
-                        <h5>${sessionScope.admin.firstName} ${sessionScope.admin.lastName}
-                            <span class="role-badge">${sessionScope.admin.role}</span>
-                        </h5>
-                        <p><i class="bi bi-envelope me-1"></i>${sessionScope.admin.email}</p>
+                        <h5>${firstName} ${lastName}</h5>
+                        <span class="role-badge">${role}</span>
+                        <p><i class="bi bi-person-gear me-1"></i>ID : ${adminId}</p>
                     </div>
                 </div>
             </div>
@@ -447,50 +446,66 @@
     <div class="container">
         <ul class="nav nav-tabs" id="adminTabs">
             <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin-dashboard">
+                <a class="nav-link active" href="${pageContext.request.contextPath}/admin-dashboard">
                     <i class="bi bi-speedometer2 me-2"></i>Overview
                 </a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/users">
-                    <i class="bi bi-people me-2"></i>Manage Users
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/reservations">
-                    <i class="bi bi-calendar-plus me-2"></i>Reservations
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/admins">
-                    <i class="bi bi-shield-check me-2"></i>Admin Management
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/reviews">
-                    <i class="bi bi-star me-2"></i>Reviews
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/tickets">
-                    <i class="bi bi-ticket me-2"></i>Support Tickets
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/notifications">
-                    <i class="bi bi-bell me-2"></i>Notifications
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" href="${pageContext.request.contextPath}/admin/payments">
-                    <i class="bi bi-credit-card me-2"></i>Payments
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/parking-slots">
-                    <i class="bi bi-p-square me-2"></i>Parking Slots
-                </a>
-            </li>
+            <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/users">
+                        <i class="bi bi-people me-2"></i>Manage Users
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/reservations">
+                        <i class="bi bi-calendar-plus me-2"></i>Reservations
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/admins">
+                        <i class="bi bi-shield-check me-2"></i>Admin Management
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/reviews">
+                        <i class="bi bi-star me-2"></i>Reviews
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator' || role == 'Customer Support Executive'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/tickets">
+                        <i class="bi bi-ticket me-2"></i>Support Tickets
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/notifications">
+                        <i class="bi bi-bell me-2"></i>Notifications
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator' || role == 'Finance Officer'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/payments">
+                        <i class="bi bi-credit-card me-2"></i>Payments
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/parking-slots">
+                        <i class="bi bi-p-square me-2"></i>Parking Slots
+                    </a>
+                </li>
+            </c:if>
         </ul>
     </div>
 </div>
@@ -505,17 +520,14 @@
                 </a>
                 <h3 class="mb-0">Payment Management</h3>
             </div>
-            <button class="btn btn-admin" data-bs-toggle="modal" data-bs-target="#exportModal">
-                <i class="bi bi-download me-2"></i>Export Payments
-            </button>
         </div>
 
         <!-- Payment Statistics -->
         <div class="row mb-4">
             <div class="col-md-3">
                 <div class="admin-card text-center">
-                    <h4 class="text-success">${paidPaymentsCount}</h4>
-                    <p class="mb-0">Paid</p>
+                    <h4 class="text-success">${confirmedPaymentsCount}</h4>
+                    <p class="mb-0">Approved</p>
                 </div>
             </div>
             <div class="col-md-3">
@@ -526,14 +538,14 @@
             </div>
             <div class="col-md-3">
                 <div class="admin-card text-center">
-                    <h4 class="text-danger">${unpaidPaymentsCount}</h4>
-                    <p class="mb-0">Unpaid</p>
+                    <h4 class="text-danger">${refundedPaymentsCount}</h4>
+                    <p class="mb-0">Refunded</p>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="admin-card text-center">
-                    <h4 class="text-primary">${totalPaymentsCount}</h4>
-                    <p class="mb-0">Total</p>
+                    <h4 class="text-primary">${rejectedPaymentsCount}</h4>
+                    <p class="mb-0">Rejected</p>
                 </div>
             </div>
         </div>
@@ -541,33 +553,35 @@
         <!-- Filter Section -->
         <div class="filter-section">
             <div class="row">
-                <div class="col-md-3">
-                    <label class="form-label">Payment Status</label>
-                    <select class="form-select" id="statusFilter" onchange="filterPayments()">
-                        <option value="all">All Statuses</option>
-                        <option value="paid">Paid</option>
-                        <option value="pending">Pending</option>
-                        <option value="unpaid">Unpaid</option>
-                        <option value="refunded">Refunded</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Payment Method</label>
-                    <select class="form-select" id="methodFilter" onchange="filterPayments()">
-                        <option value="all">All Methods</option>
-                        <option value="credit">Credit Card</option>
-                        <option value="debit">Debit Card</option>
-                        <option value="paypal">PayPal</option>
-                        <option value="cash">Cash</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Date Range</label>
-                    <input type="date" class="form-control" id="dateFrom" onchange="filterPayments()">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">&nbsp;</label>
-                    <input type="date" class="form-control" id="dateTo" onchange="filterPayments()">
+                <div class="col-12">
+                    <form action="${pageContext.request.contextPath}/admin/payments" method="get">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label for="statusFilter" class="form-label">Payment Status</label>
+                                <select class="form-select" id="statusFilter" name="statusFilter">
+                                    <option value="">All Statuses</option>
+                                    <option value="Approved" ${param.statusFilter == 'Approved' ? 'selected' : ''}>Approved</option>
+                                    <option value="Pending" ${param.statusFilter == 'Pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="Rejected" ${param.statusFilter == 'Rejected' ? 'selected' : ''}>Rejected</option>
+                                    <option value="Refunded" ${param.statusFilter == 'Refunded' ? 'selected' : ''}>Refunded</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="dateFilter" class="form-label">Date</label>
+                                <input type="date" class="form-control" id="dateFilter" name="dateFilter" value="${param.dateFilter}">
+                            </div>
+                            <div class="col-md-4">
+                                <div class="d-grid gap-2 d-md-4">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="bi bi-funnel me-2"></i>Apply Filters
+                                    </button>
+                                    <a href="${pageContext.request.contextPath}/admin/payments" class="btn btn-outline-secondary">
+                                        <i class="bi bi-arrow-clockwise me-2"></i>Reset
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
@@ -584,6 +598,7 @@
                         <th>Amount</th>
                         <th>Method</th>
                         <th>Date</th>
+                        <th>Time</th>
                         <th>Receipt</th>
                         <th>Actions</th>
                     </tr>
@@ -598,30 +613,29 @@
                                         <i class="bi bi-person-circle"></i>
                                     </div>
                                     <div>
-                                        <div>${payment.userName}</div>
-                                        <small class="text-muted">${payment.userEmail}</small>
+                                        <div>${payment.userId}</div>
                                     </div>
                                 </div>
                             </td>
                             <td>#${payment.reservationId}</td>
                             <td>
                                 <strong class="text-success">
-                                    Rs. ${payment.amount}>
+                                    Rs. ${payment.amount}
                                 </strong>
                             </td>
                             <td>
-                                <span class="text-capitalize">${payment.paymentMethod}</span>
+                                <span class="text-capitalize">Bank Transfer</span>
                             </td>
-                            <td>${payment.paymentDate}</td>
+                            <td>${payment.date}</td>
+                            <td>${payment.time}</td>
                             <td>
-                                <button class="btn btn-action btn-view" onclick="viewReceipt('${payment.paymentId}')">
-                                    <i class="bi bi-receipt"></i> Receipt
-                                </button>
+                                <a href="${pageContext.request.contextPath}/view-receipt?id=${payment.paymentId}" class="btn btn-sm btn-outline-info">
+                                    <i class="bi bi-eye"></i> View Receipt
+                                </a>
                             </td>
                             <td>
                                 <form action="${pageContext.request.contextPath}/admin/payments" method="post" class="d-inline">
-                                    <input type="hidden" name="action" value="update">
-                                    <input type="hidden" name="appointmentId" value="${payment.paymentId}">
+                                    <input type="hidden" name="paymentId" value="${payment.paymentId}">
                                     <select name="newStatus" class="form-select form-select-sm status-select" onchange="this.form.submit()">
                                         <option value="">Change Status</option>
                                         <option value="Pending" ${payment.status == 'Pending' ? 'selected' : ''}>Pending</option>
@@ -648,7 +662,7 @@
     </div>
 </div>
 
-<!-- Export Modal -->
+<!-- Export Modal
 <div class="modal fade" id="exportModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -695,6 +709,8 @@
         </div>
     </div>
 </div>
+
+-->
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>

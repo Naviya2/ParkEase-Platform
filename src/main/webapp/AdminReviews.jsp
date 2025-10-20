@@ -60,7 +60,7 @@
         }
 
         .admin-details h5 { margin: 0; font-weight: 600; }
-        .admin-details p { margin: 0; opacity: 0.9; font-size: 0.9rem; }
+        .admin-details p { margin: 0; opacity: 0.9; font-size: 0.6rem; margin-top: 4px;}
 
         .role-badge {
             background: rgba(255,255,255,0.2);
@@ -68,7 +68,7 @@
             border-radius: 15px;
             font-size: 0.8rem;
             font-weight: 600;
-            margin-left: 10px;
+            margin-left: 0;
         }
 
         .brand-title {
@@ -415,50 +415,66 @@
     <div class="container">
         <ul class="nav nav-tabs" id="adminTabs">
             <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin-dashboard">
+                <a class="nav-link active" href="${pageContext.request.contextPath}/admin-dashboard">
                     <i class="bi bi-speedometer2 me-2"></i>Overview
                 </a>
             </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/users">
-                    <i class="bi bi-people me-2"></i>Manage Users
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/reservations">
-                    <i class="bi bi-calendar-plus me-2"></i>Reservations
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/admins">
-                    <i class="bi bi-shield-check me-2"></i>Admin Management
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link active" href="${pageContext.request.contextPath}/admin/reviews">
-                    <i class="bi bi-star me-2"></i>Reviews
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/tickets">
-                    <i class="bi bi-ticket me-2"></i>Support Tickets
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/notifications">
-                    <i class="bi bi-bell me-2"></i>Notifications
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/payments">
-                    <i class="bi bi-credit-card me-2"></i>Payments
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link" href="${pageContext.request.contextPath}/admin/parking-slots">
-                    <i class="bi bi-p-square me-2"></i>Parking Slots
-                </a>
-            </li>
+            <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/users">
+                        <i class="bi bi-people me-2"></i>Manage Users
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/reservations">
+                        <i class="bi bi-calendar-plus me-2"></i>Reservations
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/admins">
+                        <i class="bi bi-shield-check me-2"></i>Admin Management
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/reviews">
+                        <i class="bi bi-star me-2"></i>Reviews
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator' || role == 'Customer Support Executive'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/tickets">
+                        <i class="bi bi-ticket me-2"></i>Support Tickets
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/notifications">
+                        <i class="bi bi-bell me-2"></i>Notifications
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator' || role == 'Finance Officer'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/payments">
+                        <i class="bi bi-credit-card me-2"></i>Payments
+                    </a>
+                </li>
+            </c:if>
+            <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/parking-slots">
+                        <i class="bi bi-p-square me-2"></i>Parking Slots
+                    </a>
+                </li>
+            </c:if>
         </ul>
     </div>
 </div>

@@ -51,38 +51,62 @@ public class ParkingSlotHandler {
         return allSlots;
     }
 
+    //Update slot status and reservation status automatically
     public static void slotStatusUpdater() {
         Time currentTime = Time.valueOf(LocalTime.now());
         Date currentDate = Date.valueOf(LocalDate.now());
 
         try(Connection conn = Database.getConnection()) {
-            String query = "SELECT slotId, reservationDate, startTime, endTime FROM booking WHERE reservationDate = ?";
+            String query = "SELECT slotId, reservationDate, startTime, endTime, bookingID FROM booking WHERE reservationDate = ?";
             PreparedStatement ps = conn.prepareStatement(query);
             ps.setDate(1, currentDate);
             ResultSet rs = ps.executeQuery();
 
-            if (rs != null) {
+            //update past time ended reservation's slots
+            if (!rs.next()) {
+                String getQuery = "SELECT b.slotId, b.reservationDate, b.bookingID FROM booking b, parkingslot p WHERE b.slotId = p.slotId AND p.status = 'OCCUPIED'";
+                ps = conn.prepareStatement(getQuery);
+                rs = ps.executeQuery();
+                while (rs.next()) {
+                    String slotId = rs.getString(1);
+                    Date rsvDate = rs.getDate(2);
+                    String reservationId = rs.getString(3);
+                    if (rsvDate.before(currentDate)) {
+                        String updateSlotStatusQuery = "UPDATE parkingslot SET status = ? WHERE slotId = ?";
+                        PreparedStatement ps2 = conn.prepareStatement(updateSlotStatusQuery);
+                        ps2.setString(1, "AVAILABLE");
+                        ps2.setString(2, slotId);
+                        ps2.executeUpdate();
+
+                        //update reservation's status to completed
+                        ReservationHandler.editReservationStatus(reservationId, "Completed");
+                    }
+                }
+            //update today's reservations
+            } else {
                 while (rs.next()) {
                     String slotId = rs.getString("slotId");
                     Time startTime = rs.getTime("startTime");
                     Time endTime = rs.getTime("endTime");
+                    String reservationId = rs.getString("bookingID");
 
                     String updateSlotStatusQuery = "UPDATE parkingslot SET status = ? WHERE slotId = ?";
-                    PreparedStatement ps2 = conn.prepareStatement(updateSlotStatusQuery);
-                    
-                    if (currentTime.after(startTime) && currentTime.before(endTime)) {
-                        ps2.setString(1, "OCCUPIED");
-                        ps2.setString(2, slotId);
-                    } else {
-                        ps2.setString(1, "AVAILABLE");
-                        ps2.setString(2, slotId);
-                    }
-                    ps2.executeUpdate();
-                }
-            } else {
-                System.out.println("No bookings found on "+currentDate+" !");
-            }
+                    PreparedStatement ps3 = conn.prepareStatement(updateSlotStatusQuery);
 
+                    if (currentTime.after(startTime) && currentTime.before(endTime)) {
+                        ps3.setString(1, "OCCUPIED");
+                        ps3.setString(2, slotId);
+                    } else {
+                        ps3.setString(1, "AVAILABLE");
+                        ps3.setString(2, slotId);
+
+                        //update reservation's status to completed
+                        ReservationHandler.editReservationStatus(reservationId, "Completed");
+
+                    }
+                    ps3.executeUpdate();
+                }
+            }
 
         } catch (SQLException e) {
             System.out.println("Error: "+e.getMessage());

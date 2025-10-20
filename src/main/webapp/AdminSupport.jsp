@@ -60,7 +60,7 @@
     }
 
     .admin-details h5 { margin: 0; font-weight: 600; }
-    .admin-details p { margin: 0; opacity: 0.9; font-size: 0.9rem; }
+    .admin-details p { margin: 0; opacity: 0.9; font-size: 0.6rem; margin-top: 4px;}
 
     .role-badge {
       background: rgba(255,255,255,0.2);
@@ -68,7 +68,7 @@
       border-radius: 15px;
       font-size: 0.8rem;
       font-weight: 600;
-      margin-left: 10px;
+      margin-left: 0;
     }
 
     .brand-title {
@@ -416,13 +416,12 @@
       <div class="col-md-4">
         <div class="admin-info">
           <div class="admin-avatar">
-            ${sessionScope.admin.firstName.charAt(0).toUpperCase()}
+            ${firstName.toUpperCase().charAt(0)}
           </div>
           <div class="admin-details">
-            <h5>${sessionScope.admin.firstName} ${sessionScope.admin.lastName}
-              <span class="role-badge">${sessionScope.admin.role}</span>
-            </h5>
-            <p><i class="bi bi-envelope me-1"></i>${sessionScope.admin.email}</p>
+            <h5>${firstName} ${lastName}</h5>
+            <span class="role-badge">${role}</span>
+            <p><i class="bi bi-person-gear me-1"></i>ID : ${adminId}</p>
           </div>
         </div>
       </div>
@@ -445,50 +444,66 @@
   <div class="container">
     <ul class="nav nav-tabs" id="adminTabs">
       <li class="nav-item">
-        <a class="nav-link" href="${pageContext.request.contextPath}/admin-dashboard">
+        <a class="nav-link active" href="${pageContext.request.contextPath}/admin-dashboard">
           <i class="bi bi-speedometer2 me-2"></i>Overview
         </a>
       </li>
-      <li class="nav-item">
-        <a class="nav-link" href="${pageContext.request.contextPath}/admin/users">
-          <i class="bi bi-people me-2"></i>Manage Users
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="${pageContext.request.contextPath}/admin/reservations">
-          <i class="bi bi-calendar-plus me-2"></i>Reservations
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="${pageContext.request.contextPath}/admin/admins">
-          <i class="bi bi-shield-check me-2"></i>Admin Management
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="${pageContext.request.contextPath}/admin/reviews">
-          <i class="bi bi-star me-2"></i>Reviews
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link active" href="${pageContext.request.contextPath}/admin/tickets">
-          <i class="bi bi-ticket me-2"></i>Support Tickets
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="${pageContext.request.contextPath}/admin/notifications">
-          <i class="bi bi-bell me-2"></i>Notifications
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="${pageContext.request.contextPath}/admin/payments">
-          <i class="bi bi-credit-card me-2"></i>Payments
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" href="${pageContext.request.contextPath}/admin/parking-slots">
-          <i class="bi bi-p-square me-2"></i>Parking Slots
-        </a>
-      </li>
+      <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+        <li class="nav-item">
+          <a class="nav-link" href="${pageContext.request.contextPath}/admin/users">
+            <i class="bi bi-people me-2"></i>Manage Users
+          </a>
+        </li>
+      </c:if>
+      <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+        <li class="nav-item">
+          <a class="nav-link" href="${pageContext.request.contextPath}/admin/reservations">
+            <i class="bi bi-calendar-plus me-2"></i>Reservations
+          </a>
+        </li>
+      </c:if>
+      <c:if test="${role == 'System Administrator'}">
+        <li class="nav-item">
+          <a class="nav-link" href="${pageContext.request.contextPath}/admin/admins">
+            <i class="bi bi-shield-check me-2"></i>Admin Management
+          </a>
+        </li>
+      </c:if>
+      <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+        <li class="nav-item">
+          <a class="nav-link" href="${pageContext.request.contextPath}/admin/reviews">
+            <i class="bi bi-star me-2"></i>Reviews
+          </a>
+        </li>
+      </c:if>
+      <c:if test="${role == 'System Administrator' || role == 'Customer Support Executive'}">
+        <li class="nav-item">
+          <a class="nav-link" href="${pageContext.request.contextPath}/admin/tickets">
+            <i class="bi bi-ticket me-2"></i>Support Tickets
+          </a>
+        </li>
+      </c:if>
+      <c:if test="${role == 'System Administrator'}">
+        <li class="nav-item">
+          <a class="nav-link" href="${pageContext.request.contextPath}/admin/notifications">
+            <i class="bi bi-bell me-2"></i>Notifications
+          </a>
+        </li>
+      </c:if>
+      <c:if test="${role == 'System Administrator' || role == 'Finance Officer'}">
+        <li class="nav-item">
+          <a class="nav-link" href="${pageContext.request.contextPath}/admin/payments">
+            <i class="bi bi-credit-card me-2"></i>Payments
+          </a>
+        </li>
+      </c:if>
+      <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
+        <li class="nav-item">
+          <a class="nav-link" href="${pageContext.request.contextPath}/admin/parking-slots">
+            <i class="bi bi-p-square me-2"></i>Parking Slots
+          </a>
+        </li>
+      </c:if>
     </ul>
   </div>
 </div>
@@ -504,13 +519,15 @@
         <h3 class="mb-0">Support Ticket Management</h3>
       </div>
       <div class="d-flex gap-2">
-        <select class="form-select" style="width: auto;" onchange="filterTickets(this.value)">
-          <option value="">All Status</option>
-          <option value="OPEN">Open</option>
-          <option value="PENDING">Pending</option>
-          <option value="RESOLVED">Resolved</option>
-          <option value="CLOSED">Closed</option>
-        </select>
+        <form action="${pageContext.request.contextPath}/admin/support" method="get">
+          <select name="ticketsFilter" id="ticketsFilter" class="form-select" style="width: auto;" onchange=this.form.submit()>
+            <option value="">All Status</option>
+            <option value="OPEN" ${param.ticketsFilter == 'OPEN' ? 'selected' : ''}>Open</option>
+            <option value="PENDING" ${param.ticketsFilter == 'PENDING' ? 'selected' : ''}>Pending</option>
+            <option value="RESOLVED" ${param.ticketsFilter == 'RESOLVED' ? 'selected' : ''}>Resolved</option>
+            <option value="CLOSED" ${param.ticketsFilter == 'CLOSED' ? 'selected' : ''}>Closed</option>
+          </select>
+        </form>
       </div>
     </div>
 
@@ -536,8 +553,8 @@
       </div>
       <div class="col-md-3">
         <div class="admin-card text-center">
-          <h4 class="text-info">${totalTicketsCount}</h4>
-          <p class="mb-0">Total Tickets</p>
+          <h4 class="text-info">${closedTicketsCount}</h4>
+          <p class="mb-0">Closed Tickets</p>
         </div>
       </div>
     </div>
@@ -730,14 +747,6 @@
       document.getElementById('replyTicketId').value = ticketId;
       new bootstrap.Modal(document.getElementById('replyTicketModal')).show();
     }, 300);
-  }
-
-  function filterTickets(status) {
-    if (status) {
-      window.location.href = '${pageContext.request.contextPath}/admin/tickets?status=' + status;
-    } else {
-      window.location.href = '${pageContext.request.contextPath}/admin/tickets';
-    }
   }
 </script>
 </body>
