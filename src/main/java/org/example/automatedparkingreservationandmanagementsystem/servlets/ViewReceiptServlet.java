@@ -19,7 +19,7 @@ public class ViewReceiptServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {
         String paymentId = request.getParameter("id");
 
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String query = "SELECT receipt, receiptMIMEType FROM payment WHERE paymentId = ?";
             PreparedStatement pst = conn.prepareStatement(query);
             pst.setString(1, paymentId);

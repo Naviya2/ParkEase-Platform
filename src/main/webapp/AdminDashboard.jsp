@@ -316,7 +316,7 @@
             </c:if>
             <c:if test="${role == 'System Administrator' || role == 'Customer Support Executive'}">
                 <li class="nav-item">
-                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/tickets">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/admin/support">
                         <i class="bi bi-ticket me-2"></i>Support Tickets
                     </a>
                 </li>
@@ -369,7 +369,7 @@
         </div>
 
         <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-15">
                 <div class="admin-card">
                     <div class="card-header-custom">
                         <h5 class="card-title">Recent Users</h5>
@@ -388,34 +388,7 @@
                                 <tr>
                                     <td>${user.firstName} ${user.lastName}</td>
                                     <td>${user.email}</td>
-                                    <td><fmt:formatDate value="${user.date}" pattern="MMM dd, yyyy"/></td>
-                                </tr>
-                            </c:forEach>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="admin-card">
-                    <div class="card-header-custom">
-                        <h5 class="card-title">Open Support Tickets</h5>
-                    </div>
-                    <div class="table-responsive">
-                        <table class="table">
-                            <thead>
-                            <tr>
-                                <th>Ticket ID</th>
-                                <th>User</th>
-                                <th>Status</th>
-                            </tr>
-                            </thead>
-                            <tbody>
-                            <c:forEach var="ticket" items="${openTickets}" end="4">
-                                <tr>
-                                    <td>#${ticket.ticketId}</td>
-                                    <td>${ticket.createdUser}</td>
-                                    <td><span class="status-badge status-${ticket.status.toLowerCase()}">${ticket.status}</span></td>
+                                    <td>${user.date}</td>
                                 </tr>
                             </c:forEach>
                             </tbody>

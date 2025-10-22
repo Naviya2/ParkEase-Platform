@@ -12,7 +12,7 @@ public class LoginHandler {
     public static User userLoginHandler(String email, String password) {
         String loginQuery = "SELECT userId, firstName, lastName FROM users WHERE email = ? AND password = ?";
 
-        try (Connection conn = Database.getConnection();
+        try (Connection conn = Database.getInstance().getConnection();
              PreparedStatement pst = conn.prepareStatement(loginQuery)) {
 
             pst.setString(1, email);
@@ -36,7 +36,7 @@ public class LoginHandler {
     public static Admin adminLoginHandler(String email, String password, String role) {
         String loginQuery = "SELECT adminId, firstName, lastName, role FROM admins WHERE email = ? AND password = ? AND role = ?";
 
-        try (Connection conn = Database.getConnection();
+        try (Connection conn = Database.getInstance().getConnection();
              PreparedStatement pst = conn.prepareStatement(loginQuery)) {
 
             pst.setString(1, email);

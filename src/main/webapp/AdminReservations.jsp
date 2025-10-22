@@ -415,7 +415,7 @@
       </c:if>
       <c:if test="${role == 'System Administrator' || role == 'Customer Support Executive'}">
         <li class="nav-item">
-          <a class="nav-link" href="${pageContext.request.contextPath}/admin/tickets">
+          <a class="nav-link" href="${pageContext.request.contextPath}/admin/support">
             <i class="bi bi-ticket me-2"></i>Support Tickets
           </a>
         </li>

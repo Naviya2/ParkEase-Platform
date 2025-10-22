@@ -637,7 +637,10 @@
                                 </c:if>
                                 <c:if test="${ticket.status == 'RESOLVED' || ticket.status == 'CLOSED'}">
                                     <p class="card-text">
-                                        Thank you for reporting this issue. The problem has been resolved.
+                                        Thank you for reporting this issue.
+
+                                        ${ticket.response}
+
                                         If you're still experiencing issues, please create a new ticket.
                                     </p>
                                     <small class="text-muted">Resolved by Support Team</small>

@@ -10,7 +10,7 @@ import java.util.HashMap;
 public class AdminDashboardHandler {
     public static HashMap<String, Object> getStats() {
 
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             HashMap<String, Object> stats = new HashMap<>();
 
             String countUsersQuery = "SELECT COUNT(*) FROM users";
@@ -54,5 +54,32 @@ public class AdminDashboardHandler {
             System.out.println("Error occurred while getting stats..\nError: "+e.getMessage());
         }
         return null;
+    }
+
+    public static ArrayList<HashMap<String, String>> getRecentUsers() {
+        ArrayList<HashMap<String, String>> recentUsers = new ArrayList<>();
+
+
+        try(Connection conn = Database.getInstance().getConnection()) {
+            String getQuery = "SELECT * FROM users ORDER BY regDate DESC";
+            PreparedStatement ps = conn.prepareStatement(getQuery);
+
+            ResultSet rs = ps.executeQuery();
+            while(rs.next()) {
+                HashMap<String, String> userDetails = new HashMap<>();
+                userDetails.put("userId", rs.getString("userId"));
+                userDetails.put("firstName", rs.getString("firstName"));
+                userDetails.put("lastName", rs.getString("lastName"));
+                userDetails.put("date", rs.getDate("regDate").toString());
+                userDetails.put("contactNumber", rs.getString("contactNumber"));
+                userDetails.put("email", rs.getString("email"));
+
+               recentUsers.add(userDetails);
+            }
+        } catch(SQLException e) {
+            System.out.println("Error occurred while loading recent users..\nError: "+e.getMessage());
+        }
+
+        return recentUsers;
     }
 }

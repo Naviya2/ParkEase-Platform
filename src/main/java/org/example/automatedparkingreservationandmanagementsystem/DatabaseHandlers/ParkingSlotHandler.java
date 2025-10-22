@@ -21,7 +21,7 @@ public class ParkingSlotHandler {
         } else {
             query = "SELECT * FROM parkingslot";
         }
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             PreparedStatement pst = conn.prepareStatement(query);
             if (var1 != null && var2 == null) {
                 pst.setString(1, var1);
@@ -56,7 +56,7 @@ public class ParkingSlotHandler {
         Time currentTime = Time.valueOf(LocalTime.now());
         Date currentDate = Date.valueOf(LocalDate.now());
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String query = "SELECT slotId, reservationDate, startTime, endTime, bookingID FROM booking WHERE reservationDate = ?";
             PreparedStatement ps = conn.prepareStatement(query);
             ps.setDate(1, currentDate);

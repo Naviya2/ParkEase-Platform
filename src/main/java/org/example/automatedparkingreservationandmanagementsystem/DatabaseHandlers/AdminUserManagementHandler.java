@@ -12,7 +12,7 @@ public class AdminUserManagementHandler {
         ArrayList<HashMap<String, String>> allUsers = new ArrayList<>();
         String getQuery = "";
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             PreparedStatement pst;
             if (searchValue == null || searchValue.trim().isEmpty()) {
                 getQuery = "SELECT * FROM users";
@@ -52,7 +52,7 @@ public class AdminUserManagementHandler {
         String password = user.getPassword();
         LocalDate date = user.getDate();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String query = "INSERT INTO users (userId, firstName, lastName, email, password, contactNumber, regDate) VALUES (?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement ps = conn.prepareStatement(query);
 
@@ -74,7 +74,7 @@ public class AdminUserManagementHandler {
     }
 
     public static boolean editUsers(String userId, String email, String password) {
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String query = "UPDATE users SET email = ? , password = ? WHERE userId = ?";
             PreparedStatement ps = conn.prepareStatement(query);
             ps.setString(1, email);
@@ -91,7 +91,7 @@ public class AdminUserManagementHandler {
 
 
     public static boolean deleteUsers(String userId) {
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String query = "DELETE FROM users WHERE userId = ?";
             PreparedStatement ps = conn.prepareStatement(query);
             ps.setString(1, userId);

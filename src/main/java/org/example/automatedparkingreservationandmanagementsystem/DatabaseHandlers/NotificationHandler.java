@@ -17,7 +17,7 @@ public class NotificationHandler {
         String notificationStatus = notification.getNotificationStatus();
         LocalDate date = notification.getDate();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String createQuery = "INSERT INTO notification (notificationID, userID, message, date, type, status) VALUES(?, ?, ?, ?, ?, ?)";
             PreparedStatement pst = conn.prepareStatement(createQuery);
 
@@ -40,7 +40,7 @@ public class NotificationHandler {
     public static ArrayList<HashMap<String, String>> getAllNotifications(String userId) {
         ArrayList<HashMap<String, String>> allNotifications = new ArrayList<>();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String getQuery = "SELECT * FROM notification WHERE userId = ?";
             PreparedStatement pst = conn.prepareStatement(getQuery);
             pst.setString(1, userId);
@@ -65,7 +65,7 @@ public class NotificationHandler {
     }
 
     public static boolean editStatus(String notificationId, String status) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String updateQuery = "UPDATE notification SET status = ? WHERE notificationID = ?";
             PreparedStatement ps = conn.prepareStatement(updateQuery);
             ps.setString(1, status);
@@ -79,7 +79,7 @@ public class NotificationHandler {
     }
 
     public static boolean deleteNotification(String notificationId) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String deleteQuery = "DELETE FROM notification WHERE notificationID = ?";
             PreparedStatement ps = conn.prepareStatement(deleteQuery);
             ps.setString(1, notificationId);

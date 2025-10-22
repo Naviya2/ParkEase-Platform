@@ -12,7 +12,7 @@ public class AdminManagementHandler {
         ArrayList<HashMap<String, String>> allAdmins = new ArrayList<>();
         String getQuery = "";
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             PreparedStatement pst;
             if (searchValue == null || searchValue.trim().isEmpty()) {
                 getQuery = "SELECT * FROM admins";
@@ -54,7 +54,7 @@ public class AdminManagementHandler {
         String role = admin.getRole();
         LocalDate date = admin.getDate();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String query = "INSERT INTO admins (adminId, firstName, lastName, email, password, contactNumber, role, regDate) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement ps = conn.prepareStatement(query);
 
@@ -77,7 +77,7 @@ public class AdminManagementHandler {
     }
 
     public static boolean editAdmins(String adminId, String role) {
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String query = "UPDATE admins SET role = ? WHERE adminId = ?";
             PreparedStatement ps = conn.prepareStatement(query);
             ps.setString(1, role);
@@ -93,7 +93,7 @@ public class AdminManagementHandler {
 
 
     public static boolean deleteAdmins(String adminId) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String query = "DELETE FROM admins WHERE adminId = ?";
             PreparedStatement ps = conn.prepareStatement(query);
             ps.setString(1, adminId);

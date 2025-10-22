@@ -25,7 +25,7 @@ public class ReservationHandler {
         String slotId = slot.getSlotID();
         String vehicleType = slot.getSlotType();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String createQuery = "INSERT INTO booking (bookingID, userId, slotId, reservationDate, startTime, endTime, vehicleType, vehicleNumber, cost, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement pst1 = conn.prepareStatement(createQuery);
 
@@ -52,7 +52,7 @@ public class ReservationHandler {
     public static ArrayList<HashMap<String, String>> getAllReservations(String userId) {
         ArrayList<HashMap<String, String>> allReservations = new ArrayList<>();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String getQuery = "SELECT * FROM booking WHERE userId = ?";
             PreparedStatement pst = conn.prepareStatement(getQuery);
             pst.setString(1, userId);
@@ -83,7 +83,7 @@ public class ReservationHandler {
     public static ArrayList<HashMap<String, String>> getAllReservationsForAdminPanel(String search, String filter) {
         ArrayList<HashMap<String, String>> allReservations = new ArrayList<>();
 
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             PreparedStatement pst;
             String getQuery;
 
@@ -132,7 +132,7 @@ public class ReservationHandler {
     }
 
     public static boolean editReservationStatus(String reservationId, String status) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String updateQuery = "UPDATE booking SET status = ? WHERE bookingID = ?";
             PreparedStatement ps = conn.prepareStatement(updateQuery);
             ps.setString(1, status);
@@ -147,7 +147,7 @@ public class ReservationHandler {
     }
 
     public static boolean editReservationDetails(String reservationId, String slotId, LocalTime startTime, LocalTime endTime, double updatedCost) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String updateQuery = "UPDATE booking SET slotId = ?, startTime = ?, endTime = ?, cost = ? WHERE bookingID = ?";
             PreparedStatement ps = conn.prepareStatement(updateQuery);
             ps.setString(1, slotId);
@@ -165,7 +165,7 @@ public class ReservationHandler {
     }
 
     public static boolean deleteReservation(String reservationId) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String deleteQuery = "DELETE FROM booking WHERE bookingID = ?";
             PreparedStatement ps = conn.prepareStatement(deleteQuery);
             ps.setString(1, reservationId);

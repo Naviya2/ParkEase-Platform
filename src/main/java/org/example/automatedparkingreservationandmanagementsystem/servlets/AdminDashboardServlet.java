@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpSession;
 import org.example.automatedparkingreservationandmanagementsystem.DatabaseHandlers.AdminDashboardHandler;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 
 @WebServlet(name = "AdminDashboard", urlPatterns = "/admin-dashboard")
@@ -37,6 +38,11 @@ public class AdminDashboardServlet extends HttpServlet {
 
         //displaying stats
         HashMap<String, Object> stats = AdminDashboardHandler.getStats();
+
+        //displaying recent users
+        ArrayList<HashMap<String, String>> recentUsers = AdminDashboardHandler.getRecentUsers();
+
         request.setAttribute("stats", stats);
+        request.setAttribute("recentUsers", recentUsers);
     }
 }

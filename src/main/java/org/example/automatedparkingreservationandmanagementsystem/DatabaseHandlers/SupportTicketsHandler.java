@@ -1,5 +1,6 @@
 package org.example.automatedparkingreservationandmanagementsystem.DatabaseHandlers;
 
+import org.eclipse.tags.shaded.org.apache.bcel.generic.SWAP;
 import org.example.automatedparkingreservationandmanagementsystem.models.SupportTicket;
 
 import java.sql.*;
@@ -19,7 +20,7 @@ public class SupportTicketsHandler {
         LocalDate date = ticket.getDate();
 
 
-        try (Connection conn = Database.getConnection()){
+        try (Connection conn = Database.getInstance().getConnection()){
             String insertQuery = "INSERT INTO supportticket(ticketID, createdUser, description, date, issueType, relatedSlotId, status, priority) VALUES(?, ?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement pst = conn.prepareStatement(insertQuery);
 
@@ -43,7 +44,7 @@ public class SupportTicketsHandler {
     public static ArrayList<HashMap<String, String>> getCurrentUserTickets(String userId) {
         ArrayList<HashMap<String, String>> currentUserTickets = new ArrayList<>();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String getQuery = "SELECT * FROM supportticket WHERE createdUser = ?";
             PreparedStatement pst = conn.prepareStatement(getQuery);
             pst.setString(1, userId);
@@ -59,7 +60,7 @@ public class SupportTicketsHandler {
                 ticketDetails.put("issueType", rs.getString("issueType"));
                 ticketDetails.put("date", rs.getDate("date").toString());
                 ticketDetails.put("priority", rs.getString("priority"));
-
+                ticketDetails.put("response", rs.getString("response"));
 
                 currentUserTickets.add(ticketDetails);
             }
@@ -70,12 +71,21 @@ public class SupportTicketsHandler {
         return currentUserTickets;
     }
 
-    public static ArrayList<HashMap<String, String>> getAllTickets() {
+    public static ArrayList<HashMap<String, String>> getAllTickets(String status) {
         ArrayList<HashMap<String, String>> allTickets = new ArrayList<>();
 
-        try(Connection conn = Database.getConnection()) {
-            String getQuery = "SELECT * FROM supportticket";
-            PreparedStatement pst = conn.prepareStatement(getQuery);
+        try(Connection conn = Database.getInstance().getConnection()) {
+            String getQuery;
+            PreparedStatement pst;
+            if (status != null) {
+               getQuery = "SELECT * FROM supportticket WHERE status = ?";
+               pst = conn.prepareStatement(getQuery);
+               pst.setString(1, status);
+
+            } else  {
+                getQuery = "SELECT * FROM supportticket";
+                pst = conn.prepareStatement(getQuery);
+            }
 
             ResultSet rs = pst.executeQuery();
             while(rs.next()) {
@@ -88,6 +98,7 @@ public class SupportTicketsHandler {
                 ticketDetails.put("issueType", rs.getString("issueType"));
                 ticketDetails.put("date", rs.getDate("date").toString());
                 ticketDetails.put("priority", rs.getString("priority"));
+                ticketDetails.put("response", rs.getString("response"));
 
                 allTickets.add(ticketDetails);
             }
@@ -99,7 +110,7 @@ public class SupportTicketsHandler {
     }
 
     public static boolean editTicket(String ticketId, String content) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String updateQuery = "UPDATE supportticket SET description = ? WHERE ticketID = ?";
             PreparedStatement ps = conn.prepareStatement(updateQuery);
             ps.setString(1, content);
@@ -113,7 +124,7 @@ public class SupportTicketsHandler {
     }
 
     public static boolean deleteTicket(String ticketId) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String deleteQuery = "DELETE FROM supportticket WHERE ticketID = ?";
             PreparedStatement ps = conn.prepareStatement(deleteQuery);
             ps.setString(1, ticketId);
@@ -121,6 +132,45 @@ public class SupportTicketsHandler {
             return true;
         } catch (SQLException e) {
             System.out.println("Error occurred while deleting support ticket..\nError: "+e.getMessage());
+            return false;
+        }
+    }
+
+    public static HashMap<String, Integer> getStats() {
+        HashMap<String, Integer> stats = new HashMap<>();
+
+        try (Connection conn = Database.getInstance().getConnection()) {
+            String query = "SELECT status, COUNT(*) FROM supportticket GROUP BY status";
+            PreparedStatement ps = conn.prepareStatement(query);
+            ResultSet rs = ps.executeQuery();
+
+            while (rs.next()) {
+                String status = rs.getString(1);
+                int count = rs.getInt(2);
+                stats.put(status, count);
+            }
+
+            return stats;
+
+        } catch(SQLException e) {
+            System.out.println("Error occurred while loading statistics of tickets to admin panel\nError: "+e.getMessage());
+            return null;
+        }
+
+    }
+
+    public static boolean replyToTicket(String ticketId, String replyMessage, String status) {
+        try (Connection conn = Database.getInstance().getConnection()) {
+            String updateQuery = "UPDATE supportticket SET response = ?, status = ? WHERE ticketID = ?";
+            PreparedStatement ps = conn.prepareStatement(updateQuery);
+            ps.setString(1, replyMessage);
+            ps.setString(2, status);
+            ps.setString(3, ticketId);
+            ps.executeUpdate();
+            return true;
+
+        } catch (SQLException e) {
+            System.out.println("Error occurred while replying to the ticket\nError: "+e.getMessage());
             return false;
         }
     }

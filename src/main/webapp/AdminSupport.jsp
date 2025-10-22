@@ -478,7 +478,7 @@
       </c:if>
       <c:if test="${role == 'System Administrator' || role == 'Customer Support Executive'}">
         <li class="nav-item">
-          <a class="nav-link" href="${pageContext.request.contextPath}/admin/tickets">
+          <a class="nav-link" href="${pageContext.request.contextPath}/admin/support">
             <i class="bi bi-ticket me-2"></i>Support Tickets
           </a>
         </li>
@@ -559,43 +559,6 @@
       </div>
     </div>
 
-    <!-- Tickets Grid View -->
-    <div class="row mb-4">
-      <c:forEach var="ticket" items="${allTickets}">
-        <div class="col-md-6 col-lg-4">
-          <div class="ticket-card ${ticket.status.toLowerCase()}">
-            <div class="ticket-header">
-              <div class="ticket-id">#${ticket.ticketId}</div>
-              <span class="status-badge status-${ticket.status.toLowerCase()}">${ticket.status}</span>
-            </div>
-            <div class="ticket-user">
-              <i class="bi bi-person me-2"></i>${ticket.createdUser}
-            </div>
-            <p class="ticket-description">
-                ${ticket.description.length() > 100 ? ticket.description.substring(0, 100).concat('...') : ticket.description}
-            </p>
-            <div class="ticket-footer">
-              <div class="ticket-date">
-                <fmt:formatDate value="${ticket.date}" pattern="MMM dd, yyyy"/>
-              </div>
-              <div>
-                <button class="btn btn-action btn-view" onclick="viewTicket('${ticket.ticketId}', '${ticket.createdUser}', '${ticket.description}', '${ticket.status}', '${ticket.date}')">
-                  <i class="bi bi-eye"></i>
-                </button>
-                <button class="btn btn-action btn-reply" onclick="replyTicket('${ticket.ticketId}')">
-                  <i class="bi bi-reply"></i>
-                </button>
-                <a href="${pageContext.request.contextPath}/admin/delete-ticket?ticketId=${ticket.ticketId}" class="btn btn-action btn-delete"
-                   onclick="return confirm('Are you sure you want to delete this ticket?')">
-                  <i class="bi bi-trash"></i>
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </c:forEach>
-    </div>
-
     <!-- Table View -->
     <div class="admin-table">
       <div class="table-responsive">
@@ -604,7 +567,9 @@
           <tr>
             <th>Ticket ID</th>
             <th>User</th>
-            <th>Subject</th>
+            <th>Description</th>
+            <th>Issue Type</th>
+            <th>Related Slot ID</th>
             <th>Status</th>
             <th>Date Created</th>
             <th>Actions</th>
@@ -616,19 +581,24 @@
               <td><strong>#${ticket.ticketId}</strong></td>
               <td>${ticket.createdUser}</td>
               <td>${ticket.description.length() > 50 ? ticket.description.substring(0, 50).concat('...') : ticket.description}</td>
+              <td>${ticket.issueType}</td>
+              <td>${ticket.relatedSlotId}</td>
               <td><span class="status-badge status-${ticket.status.toLowerCase()}">${ticket.status}</span></td>
-              <td><fmt:formatDate value="${ticket.date}" pattern="yyyy-MM-dd"/></td>
+              <td>${ticket.date}</td>
               <td>
-                <button class="btn btn-action btn-view" onclick="viewTicket('${ticket.ticketId}', '${ticket.createdUser}', '${ticket.description}', '${ticket.status}', '${ticket.date}')">
+                <button class="btn btn-action btn-view" onclick="viewTicket('${ticket.ticketId}', '${ticket.createdUser}', '${ticket.description}', '${ticket.status}', '${ticket.date}', '${ticket.priority}')">
                   <i class="bi bi-eye"></i>
                 </button>
-                <button class="btn btn-action btn-reply" onclick="replyTicket('${ticket.ticketId}')">
+                <button class="btn btn-action btn-reply" onclick="replyTicket('${ticket.ticketId}', '${ticket.createdUser}')">
                   <i class="bi bi-reply"></i>
                 </button>
-                <a href="${pageContext.request.contextPath}/admin/delete-ticket?ticketId=${ticket.ticketId}" class="btn btn-action btn-delete"
-                   onclick="return confirm('Are you sure you want to delete this ticket?')">
-                  <i class="bi bi-trash"></i>
-                </a>
+                <form action="${pageContext.request.contextPath}/admin/support" method="post" onsubmit="return confirm('Are you sure you want to delete this ticket?')">
+                  <input type="hidden" name="ticketAction" value="delete">
+                  <input type="hidden" name="ticketId" value="${ticket.ticketId}">
+                  <button type="submit" class="btn btn-action btn-delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
               </td>
             </tr>
           </c:forEach>
@@ -669,6 +639,11 @@
             <strong>Status:</strong> <span id="ticketStatus"></span>
           </div>
           <div class="col-md-6">
+            <strong>Priority:</strong> <span id="ticketPriority"></span>
+          </div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-md-6">
             <strong>Date Created:</strong> <span id="ticketDate"></span>
           </div>
         </div>
@@ -695,16 +670,18 @@
         <h5 class="modal-title">Reply to Support Ticket</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form action="${pageContext.request.contextPath}/admin/reply-ticket" method="post">
+      <form action="${pageContext.request.contextPath}/admin/support" method="post">
         <div class="modal-body">
+          <input type="hidden" name="ticketAction" value="reply">
           <input type="hidden" name="ticketId" id="replyTicketId">
+          <input type="hidden" name="userId" id="userId">
           <div class="mb-3">
             <label class="form-label">Reply Message</label>
             <textarea class="form-control" name="replyMessage" rows="5" placeholder="Enter your reply..." required></textarea>
           </div>
           <div class="mb-3">
             <label class="form-label">Update Status</label>
-            <select class="form-select" name="newStatus">
+            <select class="form-select" name="newStatus" required>
               <option value="PENDING">Pending</option>
               <option value="RESOLVED">Resolved</option>
               <option value="CLOSED">Closed</option>
@@ -720,12 +697,27 @@
   </div>
 </div>
 
+<div class="modal fade" id="resultModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <div id="resultIcon" style="font-size: 3rem;"></div>
+        <h4 id="resultMessage" class="my-3">${modalMessage}</h4>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  function viewTicket(ticketId, user, description, status, date) {
+  function viewTicket(ticketId, user, description, status, date, priority) {
     document.getElementById('ticketId').textContent = '#' + ticketId;
     document.getElementById('ticketUser').textContent = user;
     document.getElementById('ticketDescription').textContent = description;
+    document.getElementById('ticketPriority').textContent = priority;
     document.getElementById('ticketStatus').innerHTML = '<span class="status-badge status-' + status.toLowerCase() + '">' + status + '</span>';
     document.getElementById('ticketDate').textContent = new Date(date).toLocaleDateString('en-US', {
       year: 'numeric',
@@ -735,8 +727,9 @@
     new bootstrap.Modal(document.getElementById('viewTicketModal')).show();
   }
 
-  function replyTicket(ticketId) {
+  function replyTicket(ticketId, userId) {
     document.getElementById('replyTicketId').value = ticketId;
+    document.getElementById('userId').value = userId;
     new bootstrap.Modal(document.getElementById('replyTicketModal')).show();
   }
 
@@ -749,5 +742,13 @@
     }, 300);
   }
 </script>
+<c:if test="${not empty modalMessage}">
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
+      resultModal.show();
+    });
+  </script>
+</c:if>
 </body>
 </html>

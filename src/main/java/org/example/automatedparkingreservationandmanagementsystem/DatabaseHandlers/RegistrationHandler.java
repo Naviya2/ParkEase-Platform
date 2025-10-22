@@ -20,7 +20,7 @@ public class RegistrationHandler {
         String contactNumber = user.getContactNumber();
         LocalDate registrationDate = user.getDate();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String registrationQuery = "INSERT INTO users (userId, firstName, lastName, email, password, contactNumber, regDate) VALUES (?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement pst = conn.prepareStatement(registrationQuery);
             pst.setString(1, userId);
@@ -51,7 +51,7 @@ public class RegistrationHandler {
         String role = admin.getRole();
         LocalDate registrationDate = admin.getDate();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String registrationQuery = "INSERT INTO admins (adminId, firstName, lastName, email, password, contactNumber, role, regDate) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement pst = conn.prepareStatement(registrationQuery);
             pst.setString(1, userId);

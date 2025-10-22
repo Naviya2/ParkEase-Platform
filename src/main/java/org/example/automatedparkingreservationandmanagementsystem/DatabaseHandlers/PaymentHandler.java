@@ -23,7 +23,7 @@ public class PaymentHandler {
         LocalDate date = payment.getDate();
         LocalTime time = payment.getTime();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String createQuery = "INSERT INTO payment (paymentId, userId, receipt, receiptMIMEType, bookingId, date, time, amount, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement pst = conn.prepareStatement(createQuery);
 
@@ -49,7 +49,7 @@ public class PaymentHandler {
     public static ArrayList<HashMap<String, String>> getAllPayments(String userId) {
         ArrayList<HashMap<String, String>> allPayments = new ArrayList<>();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String getQuery = "SELECT * FROM payment WHERE userId = ?";
             PreparedStatement pst = conn.prepareStatement(getQuery);
             pst.setString(1, userId);
@@ -75,7 +75,7 @@ public class PaymentHandler {
     }
 
     public static boolean deletePayment(String paymentId, String reservationId) {
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String deletePaymentQuery = "DELETE FROM payment WHERE paymentId = ?";
             String deleteReservationQuery = "DELETE FROM booking WHERE bookingID = ?";
 
@@ -101,7 +101,7 @@ public class PaymentHandler {
         ArrayList<HashMap<String, String>> allPayments = new ArrayList<>();
         String getQuery = "";
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             PreparedStatement pst;
             if (status == null && date == null) {
                 getQuery = "SELECT * FROM payment";
@@ -147,7 +147,7 @@ public class PaymentHandler {
     public static HashMap<String, Integer> getStats() {
         HashMap<String, Integer> stats = new HashMap<>();
 
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String query = "SELECT status, COUNT(*) FROM payment GROUP BY status";
             PreparedStatement ps = conn.prepareStatement(query);
             ResultSet rs = ps.executeQuery();
@@ -162,7 +162,7 @@ public class PaymentHandler {
     }
 
     public static boolean editPaymentStatus (String status, String paymentId) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String updateQuery = "UPDATE payment SET status = ? WHERE paymentId = ?";
             PreparedStatement ps = conn.prepareStatement(updateQuery);
             ps.setString(1, status);

@@ -17,7 +17,7 @@ public class ReviewHandler {
         LocalDate date = review.getDate();
         int rating = review.getRating();
 
-        try (Connection conn = Database.getConnection()){
+        try (Connection conn = Database.getInstance().getConnection()){
             String insertQuery = "INSERT INTO feedback(feedbackId, feedbackTitle, submittedUser, slotId, description, submittedDate, rating) VALUES(?, ?, ?, ?, ?, ?, ?)";
             PreparedStatement pst = conn.prepareStatement(insertQuery);
 
@@ -44,7 +44,7 @@ public class ReviewHandler {
     public static ArrayList<HashMap<String, String>> getCurrentUserReviews(String userId) {
         ArrayList<HashMap<String, String>> currentUserReviews = new ArrayList<>();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String getQuery = "SELECT * FROM feedback WHERE submittedUser = ?";
             PreparedStatement pst = conn.prepareStatement(getQuery);
             pst.setString(1, userId);
@@ -73,7 +73,7 @@ public class ReviewHandler {
     public static ArrayList<HashMap<String, String>> getAllReviews() {
         ArrayList<HashMap<String, String>> allReviews = new ArrayList<>();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String getQuery = "SELECT * FROM feedback";
             PreparedStatement pst = conn.prepareStatement(getQuery);
             ResultSet rs = pst.executeQuery();
@@ -99,7 +99,7 @@ public class ReviewHandler {
     }
 
     public static boolean editReview(String reviewId, int rating, String content) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String updateQuery = "UPDATE feedback SET rating = ?, description = ? WHERE feedbackId = ?";
             PreparedStatement ps = conn.prepareStatement(updateQuery);
             ps.setInt(1, rating);
@@ -114,7 +114,7 @@ public class ReviewHandler {
     }
 
     public static boolean deleteReview(String reviewId) {
-        try (Connection conn = Database.getConnection()) {
+        try (Connection conn = Database.getInstance().getConnection()) {
             String deleteQuery = "DELETE FROM feedback WHERE feedbackId = ?";
             PreparedStatement ps = conn.prepareStatement(deleteQuery);
             ps.setString(1, reviewId);
@@ -129,7 +129,7 @@ public class ReviewHandler {
     public static HashMap<String, Object> reviewStats() {
         HashMap<String, Object> stats = new HashMap<>();
 
-        try(Connection conn = Database.getConnection()) {
+        try(Connection conn = Database.getInstance().getConnection()) {
             String query = "SELECT COUNT(*) AS reviewsCount, SUM(rating) AS sumRate FROM feedback";
             PreparedStatement ps = conn.prepareStatement(query);
             ResultSet rs = ps.executeQuery();
