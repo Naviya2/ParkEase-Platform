@@ -399,13 +399,12 @@
       <div class="col-md-4">
         <div class="admin-info">
           <div class="admin-avatar">
-            ${sessionScope.admin.firstName.charAt(0).toUpperCase()}
+            ${firstName.toUpperCase().charAt(0)}
           </div>
           <div class="admin-details">
-            <h5>${sessionScope.admin.firstName} ${sessionScope.admin.lastName}
-              <span class="role-badge">${sessionScope.admin.role}</span>
-            </h5>
-            <p><i class="bi bi-envelope me-1"></i>${sessionScope.admin.email}</p>
+            <h5>${firstName} ${lastName}</h5>
+            <span class="role-badge">${role}</span>
+            <p><i class="bi bi-person-gear me-1"></i>ID : ${adminId}</p>
           </div>
         </div>
       </div>
@@ -507,16 +506,16 @@
       </button>
     </div>
 
-    <!-- Notifications Grid View -->
+    <!-- Notifications Grid View
     <div class="row mb-4">
       <c:forEach var="notification" items="${allNotifications}">
         <div class="col-md-6 col-lg-4">
-          <div class="notification-card ${notification.notificationType.toLowerCase()}">
+          <div class="notification-card ${notification.type.toLowerCase()}">
             <div class="notification-header">
               <div class="notification-id">#${notification.notificationId}</div>
               <div>
-                <span class="notification-type type-${notification.notificationType.toLowerCase()}">${notification.notificationType}</span>
-                <span class="status-badge status-${notification.notificationStatus.toLowerCase()} ms-2">${notification.notificationStatus}</span>
+                <span class="notification-type type-${notification.type.toLowerCase()}">${notification.type}</span>
+                <span class="status-badge status-${notification.status.toLowerCase()} ms-2">${notification.status}</span>
               </div>
             </div>
             <p class="notification-message">
@@ -524,22 +523,26 @@
             </p>
             <div class="notification-footer">
               <div class="notification-date">
-                <fmt:formatDate value="${notification.date}" pattern="MMM dd, yyyy"/>
+                <${notification.date}
               </div>
               <div>
-                <button class="btn btn-action btn-view" onclick="viewNotification('${notification.notificationId}', '${notification.notificationType}', '${notification.message}', '${notification.notificationStatus}', '${notification.date}')">
+                <button class="btn btn-action btn-view" onclick="viewNotification('${notification.notificationId}', '${notification.type}', '${notification.message}', '${notification.status}', '${notification.date}')">
                   <i class="bi bi-eye"></i>
                 </button>
-                <a href="${pageContext.request.contextPath}/admin/delete-notification?notificationId=${notification.notificationId}" class="btn btn-action btn-delete"
-                   onclick="return confirm('Are you sure you want to delete this notification?')">
-                  <i class="bi bi-trash"></i>
-                </a>
+                <form action="${pageContext.request.contextPath}/admin/notifications" method="post" onsubmit="return confirm('Are you sure you want to delete this ticket?')">
+                  <input type="hidden" name="notificationAction" value="delete">
+                  <input type="hidden" name="notificationId" value="${notification.notificationId}">
+                  <button type="submit" class="btn btn-action btn-delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+
               </div>
             </div>
           </div>
         </div>
       </c:forEach>
-    </div>
+    </div>  -->
 
     <!-- Table View -->
     <div class="admin-table">
@@ -559,19 +562,21 @@
           <c:forEach var="notification" items="${allNotifications}">
             <tr>
               <td><strong>#${notification.notificationId}</strong></td>
-              <td><span class="notification-type type-${notification.notificationType.toLowerCase()}">${notification.notificationType}</span></td>
+              <td><span class="notification-type type-${notification.type.toLowerCase()}">${notification.type}</span></td>
               <td>${notification.message.length() > 60 ? notification.message.substring(0, 60).concat('...') : notification.message}</td>
-              <td><span class="status-badge status-${notification.notificationStatus.toLowerCase()}">${notification.notificationStatus}</span></td>
+              <td><span class="status-badge status-${notification.status.toLowerCase()}">${notification.status}</span></td>
               <td>${notification.date}</td>
               <td>
-                <button class="btn btn-action btn-view" onclick="viewNotification('${notification.notificationId}', '${notification.notificationType}', '${notification.message}', '${notification.notificationStatus}', '${notification.date}')">
+                <button class="btn btn-action btn-view" onclick="viewNotification('${notification.notificationId}', '${notification.type}', '${notification.message}', '${notification.status}', '${notification.date}')">
                   <i class="bi bi-eye"></i>
                 </button>
-                <input type="hidden" name="action" value="delete">
-                <a href="${pageContext.request.contextPath}/admin/notification" class="btn btn-action btn-delete"
-                   onclick="return confirm('Are you sure you want to delete this notification?')">
-                  <i class="bi bi-trash"></i>
-                </a>
+                <form action="${pageContext.request.contextPath}/admin/notifications" method="post" onsubmit="return confirm('Are you sure you want to delete this ticket?')">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="notificationId" value="${notification.notificationId}">
+                  <button type="submit" class="btn btn-action btn-delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
               </td>
             </tr>
           </c:forEach>
@@ -598,7 +603,7 @@
         <h5 class="modal-title">Create New Notification</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form action="${pageContext.request.contextPath}/admin/notification" method="post">
+      <form action="${pageContext.request.contextPath}/admin/notifications" method="post">
         <input type="hidden" name="action" value="create">
         <div class="modal-body">
           <div class="row">
@@ -606,10 +611,10 @@
               <label class="form-label">Notification Type</label>
               <select class="form-select" name="notificationType" required>
                 <option value="">Select Type...</option>
-                <option value="GENERAL">General</option>
-                <option value="PROMOTION">Promotion</option>
-                <option value="ALERT">Alert</option>
-                <option value="MAINTENANCE">Maintenance</option>
+                <option value="System - General">General</option>
+                <option value="System - Promotion">Promotion</option>
+                <option value="System - Alert">Alert</option>
+                <option value="System - Maintenance">Maintenance</option>
               </select>
             </div>
             <div class="col-md-6">
@@ -686,6 +691,20 @@
   </div>
 </div>
 
+<div class="modal fade" id="resultModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <div id="resultIcon" style="font-size: 3rem;"></div>
+        <h4 id="resultMessage" class="my-3">${modalMessage}</h4>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
   function viewNotification(notificationId, type, message, status, date) {
@@ -710,5 +729,17 @@
     }
   }
 </script>
+<c:if test="${not empty sessionScope.modalMessage}">
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
+      resultModal.show();
+    });
+  </script>
+
+  <%-- This JSTL tag removes the variable from the session after it's been read --%>
+  <c:remove var="modalMessage" scope="session" />
+
+</c:if>
 </body>
 </html>

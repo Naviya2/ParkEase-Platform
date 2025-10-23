@@ -37,13 +37,40 @@ public class NotificationHandler {
         return created;
     }
 
+    public static ArrayList<HashMap<String, String>> getAllNotificationsForAdminPanel() {
+        ArrayList<HashMap<String, String>> allNotifications = new ArrayList<>();
+
+        try(Connection conn = Database.getInstance().getConnection()) {
+            String getQuery = "SELECT * FROM notification WHERE type LIKE 'System%'";
+            PreparedStatement pst = conn.prepareStatement(getQuery);
+
+            ResultSet rs = pst.executeQuery();
+            while(rs.next()) {
+                HashMap<String, String> notificationDetails = new HashMap<>();
+                notificationDetails.put("notificationId", rs.getString("notificationID"));
+                notificationDetails.put("userId", rs.getString("userID"));
+                notificationDetails.put("message", rs.getString("message"));
+                notificationDetails.put("date", rs.getDate("date").toString());
+                notificationDetails.put("type", rs.getString("type"));
+                notificationDetails.put("status", rs.getString("status"));
+
+                allNotifications.add(notificationDetails);
+            }
+        } catch(SQLException e) {
+            System.out.println("Error occurred while loading notifications..\nError: "+e.getMessage());
+        }
+
+        return allNotifications;
+    }
+
     public static ArrayList<HashMap<String, String>> getAllNotifications(String userId) {
         ArrayList<HashMap<String, String>> allNotifications = new ArrayList<>();
 
         try(Connection conn = Database.getInstance().getConnection()) {
-            String getQuery = "SELECT * FROM notification WHERE userId = ?";
+            String getQuery = "SELECT * FROM notification WHERE userId = ? OR userId = ?";
             PreparedStatement pst = conn.prepareStatement(getQuery);
             pst.setString(1, userId);
+            pst.setString(2, "ALL");
 
             ResultSet rs = pst.executeQuery();
             while(rs.next()) {
