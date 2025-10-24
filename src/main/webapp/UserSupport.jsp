@@ -462,8 +462,8 @@
                                 <button class="btn btn-action btn-update" disabled>
                                     <i class="bi bi-pencil"></i> Update
                                 </button>
-                                <button class="btn btn-action btn-close" disabled>
-                                    <i class="bi bi-x-circle"></i> Close
+                                <button class="btn btn-action btn-delete" disabled>
+                                    <i class="bi bi-x-circle"></i> Delete
                                 </button>
                             </c:if>
                         </td>
@@ -636,14 +636,21 @@
                                     <p class="card-text text-muted">Your ticket is being reviewed by our support team.</p>
                                 </c:if>
                                 <c:if test="${ticket.status == 'RESOLVED' || ticket.status == 'CLOSED'}">
+
                                     <p class="card-text">
                                         Thank you for reporting this issue.
-
-                                        ${ticket.response}
-
+                                        <br><br>
+                                        <strong>Customer Support Team Response:</strong>
+                                        <br>
+                                            ${ticket.response}
+                                        <br><br>
                                         If you're still experiencing issues, please create a new ticket.
                                     </p>
-                                    <small class="text-muted">Resolved by Support Team</small>
+
+                                    <small class="text-muted">
+                                        <small class="text-muted">Resolved by Support Team</small>
+                                    </small>
+
                                 </c:if>
                             </div>
                         </div>

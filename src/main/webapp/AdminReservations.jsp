@@ -529,6 +529,7 @@
                       onsubmit="return confirm('Are you sure you want to delete this user?')">
                   <input type="hidden" name="action" value="delete">
                   <input type="hidden" name="reservationId" value="${reservation.reservationId}">
+                  <input type="hidden" name="slotID" value="${reservation.slotId}">
                   <button type="submit" class="btn btn-action btn-delete">
                     <i class="bi bi-trash"></i>
                   </button>

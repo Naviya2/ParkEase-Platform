@@ -541,7 +541,7 @@
           <div class="col-md-4">
             <div class="position-relative">
               <input type="text" class="form-control search-input" name="search"
-                     placeholder="Search by slot ID or location..." value="${param.search}">
+                     placeholder="Search by slot ID..." value="${param.search}">
               <i class="bi bi-search search-icon"></i>
             </div>
           </div>
@@ -550,23 +550,7 @@
               <option value="">All Status</option>
               <option value="AVAILABLE" ${param.status == 'AVAILABLE' ? 'selected' : ''}>Available</option>
               <option value="OCCUPIED" ${param.status == 'OCCUPIED' ? 'selected' : ''}>Occupied</option>
-              <option value="MAINTENANCE" ${param.status == 'MAINTENANCE' ? 'selected' : ''}>Maintenance</option>
-              <option value="RESERVED" ${param.status == 'RESERVED' ? 'selected' : ''}>Reserved</option>
             </select>
-          </div>
-          <div class="col-md-3">
-            <select class="form-select" name="type" onchange="this.form.submit()">
-              <option value="">All Types</option>
-              <option value="STANDARD" ${param.type == 'STANDARD' ? 'selected' : ''}>Standard</option>
-              <option value="PREMIUM" ${param.type == 'PREMIUM' ? 'selected' : ''}>Premium</option>
-              <option value="DISABLED" ${param.type == 'DISABLED' ? 'selected' : ''}>Disabled</option>
-              <option value="EV" ${param.type == 'EV' ? 'selected' : ''}>EV Charging</option>
-            </select>
-          </div>
-          <div class="col-md-2">
-            <button type="submit" class="btn btn-admin w-100">
-              <i class="bi bi-funnel me-2"></i>Filter
-            </button>
           </div>
         </div>
       </form>
@@ -594,7 +578,7 @@
       </div>
     </div>
 
-    <!-- Parking Slots Grid View -->
+    <!-- Parking Slots Grid View
     <div class="row">
       <c:forEach var="slot" items="${parkingSlots}">
         <div class="col-md-6 col-lg-4">
@@ -629,7 +613,7 @@
           </div>
         </div>
       </c:forEach>
-    </div>
+    </div>-->
 
     <!-- Table View (Alternative) -->
     <div class="admin-table mt-4">
@@ -641,26 +625,30 @@
             <th>Type</th>
             <th>Status</th>
             <th>Location</th>
-            <th>Rate ($/hr)</th>
+            <th>Rate (Rs./hr)</th>
             <th>Actions</th>
           </tr>
           </thead>
           <tbody>
           <c:forEach var="slot" items="${parkingSlots}">
             <tr>
-              <td><strong>${slot.slotID}</strong></td>
-              <td><span class="slot-type-badge type-${slot.slotType.toLowerCase()}">${slot.slotType}</span></td>
-              <td><span class="status-badge status-${slot.slotStatus.toLowerCase()}">${slot.slotStatus}</span></td>
+              <td><strong>#${slot.slotId}</strong></td>
+              <td><span class="slot-type-badge type-${slot.vehicleType.toLowerCase()}">${slot.vehicleType}</span></td>
+              <td><span class="status-badge status-${slot.status.toLowerCase()}">${slot.status}</span></td>
               <td>${slot.slotLocation}</td>
-              <td><strong>$${slot.rate}</strong></td>
+              <td><strong>Rs. ${slot.rate}</strong></td>
               <td>
-                <button class="btn btn-action btn-edit" onclick="editSlot('${slot.slotID}', '${slot.slotType}', '${slot.slotStatus}', '${slot.slotLocation}', '${slot.rate}')">
-                  <i class="bi bi-pencil"></i>
+                <button class="btn btn-action btn-edit" onclick="editSlot('${slot.slotId}', '${slot.status}', '${slot.rate}')">
+                  <i class="bi bi-pencil"></i> Edit
                 </button>
-                <a href="${pageContext.request.contextPath}/admin/delete-slot?slotId=${slot.slotID}" class="btn btn-action btn-delete"
-                   onclick="return confirm('Are you sure you want to delete this parking slot?')">
-                  <i class="bi bi-trash"></i>
-                </a>
+                <form action="${pageContext.request.contextPath}/admin/parking-slots" method="post">
+                  <input type="hidden" name="action" value="delete">
+                  <input type="hidden" name="slotId" value="${slot.slotId}">
+                  <button type="submit" class="btn btn-action btn-delete"
+                          onclick="return confirm('Are you sure you want to delete this parking slot?')">
+                    <i class="bi bi-trash"></i> Delete
+                  </button>
+                </form>
               </td>
             </tr>
           </c:forEach>
@@ -687,21 +675,22 @@
         <h5 class="modal-title">Add New Parking Slot</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form action="${pageContext.request.contextPath}/admin/add-slot" method="post">
+      <form action="${pageContext.request.contextPath}/admin/parking-slots" method="post">
         <div class="modal-body">
           <div class="row">
+            <input type="hidden" name="action" value="create">
             <div class="col-md-6">
               <label class="form-label">Slot ID</label>
               <input type="text" class="form-control" name="slotID" placeholder="e.g., A-101, B-205" required>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Slot Type</label>
-              <select class="form-select" name="slotType" required>
-                <option value="">Select Slot Type</option>
-                <option value="STANDARD">Standard</option>
-                <option value="PREMIUM">Premium</option>
-                <option value="DISABLED">Disabled Access</option>
-                <option value="EV">EV Charging</option>
+              <label class="form-label">Vehicle Type</label>
+              <select class="form-select" name="vehicleType" required>
+                <option value="">Select Vehicle Type</option>
+                <option value="CAR">CAR</option>
+                <option value="VAN">VAN</option>
+                <option value="TRUCK">TRUCK</option>
+                <option value="BIKE">BIKE</option>
               </select>
             </div>
           </div>
@@ -713,11 +702,10 @@
                 <option value="AVAILABLE">Available</option>
                 <option value="OCCUPIED">Occupied</option>
                 <option value="MAINTENANCE">Under Maintenance</option>
-                <option value="RESERVED">Reserved</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Hourly Rate ($)</label>
+              <label class="form-label">Hourly Rate (Rs.)</label>
               <input type="number" class="form-control" name="rate" step="0.01" min="0" placeholder="0.00" required>
             </div>
           </div>
@@ -729,7 +717,7 @@
           </div>
           <div class="alert alert-info mt-3">
             <i class="bi bi-info-circle me-2"></i>
-            <strong>Note:</strong> Slot ID should be unique. Standard format: [Zone]-[Number] (e.g., A-101, B-205)
+            <strong>Note:</strong> Slot ID should be unique. Standard format: [Zone] [Number] (e.g., A101, B205)
           </div>
         </div>
         <div class="modal-footer">
@@ -749,8 +737,9 @@
         <h5 class="modal-title">Edit Parking Slot</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-      <form action="${pageContext.request.contextPath}/admin/edit-slot" method="post">
+      <form action="${pageContext.request.contextPath}/admin/parking-slots" method="post">
         <div class="modal-body">
+          <input type="hidden" name="action" value="edit">
           <input type="hidden" name="slotID" id="editSlotID">
           <div class="row">
             <div class="col-md-6">
@@ -758,35 +747,19 @@
               <input type="text" class="form-control" id="editSlotIDDisplay" readonly>
               <div class="form-text">Slot ID cannot be changed</div>
             </div>
-            <div class="col-md-6">
-              <label class="form-label">Slot Type</label>
-              <select class="form-select" name="slotType" id="editSlotType" required>
-                <option value="STANDARD">Standard</option>
-                <option value="PREMIUM">Premium</option>
-                <option value="DISABLED">Disabled Access</option>
-                <option value="EV">EV Charging</option>
-              </select>
-            </div>
           </div>
           <div class="row">
             <div class="col-md-6">
               <label class="form-label">Status</label>
-              <select class="form-select" name="slotStatus" id="editSlotStatus" required>
+              <select class="form-select" name="slotStatus" id="editSlotStatus">
                 <option value="AVAILABLE">Available</option>
                 <option value="OCCUPIED">Occupied</option>
                 <option value="MAINTENANCE">Under Maintenance</option>
-                <option value="RESERVED">Reserved</option>
               </select>
             </div>
             <div class="col-md-6">
-              <label class="form-label">Hourly Rate ($)</label>
-              <input type="number" class="form-control" name="rate" id="editSlotRate" step="0.01" min="0" required>
-            </div>
-          </div>
-          <div class="row">
-            <div class="col-md-12">
-              <label class="form-label">Location</label>
-              <input type="text" class="form-control" name="slotLocation" id="editSlotLocation" required>
+              <label class="form-label">Hourly Rate (Rs.)</label>
+              <input type="number" class="form-control" name="rate" id="editSlotRate" step="0.01" min="0">
             </div>
           </div>
         </div>
@@ -799,17 +772,41 @@
   </div>
 </div>
 
+<div class="modal fade" id="resultModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-body text-center p-4">
+        <div id="resultIcon" style="font-size: 3rem;"></div>
+        <h4 id="resultMessage" class="my-3">${modalMessage}</h4>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">OK</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 <script>
-  function editSlot(slotID, slotType, slotStatus, slotLocation, rate) {
+  function editSlot(slotID, slotStatus, rate) {
     document.getElementById('editSlotID').value = slotID;
     document.getElementById('editSlotIDDisplay').value = slotID;
-    document.getElementById('editSlotType').value = slotType;
     document.getElementById('editSlotStatus').value = slotStatus;
-    document.getElementById('editSlotLocation').value = slotLocation;
     document.getElementById('editSlotRate').value = rate;
     new bootstrap.Modal(document.getElementById('editSlotModal')).show();
   }
 </script>
+<c:if test="${not empty sessionScope.modalMessage}">
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    var resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
+    resultModal.show();
+  });
+</script>
+
+<%-- This JSTL tag removes the variable from the session after it's been read --%>
+<c:remove var="modalMessage" scope="session" />
+
+</c:if>
 </body>
 </html>

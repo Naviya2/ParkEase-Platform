@@ -411,6 +411,7 @@
                 </button>
                 <form action="${pageContext.request.contextPath}/user-reservations" method="post" style="display: inline;">
                   <input type="hidden" name="deleteReservationID" value="${booking.reservationId}">
+                  <input type="hidden" name="slotID" value="${booking.slotId}">
                   <button type="submit" name="reservationActionType" value="delete" class="btn btn-action btn-delete"
                           onclick="return confirm('Are you sure you want to delete this booking?')">
                     <i class="bi bi-trash"></i> Delete
@@ -467,6 +468,7 @@
               </label>
               <select class="form-select" id="editSlotId${booking.reservationId}" name="slotId" required>
                 <option value="">Select a parking slot</option>
+                <option value="${booking.slotId}">Current Slot</option>
                 <c:forEach var="slot" items="${availableSlots}">
                   <option value="${slot.slotId}" ${slot.slotId == booking.slotId ? 'selected' : ''}>
                     Slot ${slot.slotId} - ${slot.vehicleType} (${slot.location}) - Rs.${slot.rate}/hr

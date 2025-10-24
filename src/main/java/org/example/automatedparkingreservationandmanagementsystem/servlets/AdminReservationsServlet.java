@@ -88,7 +88,8 @@ public class AdminReservationsServlet extends HttpServlet {
 
         } else if (action.equals("delete")) {
             String reservationId = request.getParameter("reservationId");
-            boolean deleted = ReservationHandler.deleteReservation(reservationId);
+            String slotId = request.getParameter("slotID");
+            boolean deleted = ReservationHandler.deleteReservation(reservationId, slotId);
 
             if (deleted) {
                 modalMessage = "Reservation deleted successfully!";

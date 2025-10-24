@@ -164,12 +164,19 @@ public class ReservationHandler {
         }
     }
 
-    public static boolean deleteReservation(String reservationId) {
+    public static boolean deleteReservation(String reservationId, String slotId) {
         try (Connection conn = Database.getInstance().getConnection()) {
             String deleteQuery = "DELETE FROM booking WHERE bookingID = ?";
             PreparedStatement ps = conn.prepareStatement(deleteQuery);
             ps.setString(1, reservationId);
             ps.executeUpdate();
+
+            //update slot status to available
+            String updateSlotStatusQuery = "UPDATE parkingslot SET status = ? WHERE slotId = ?";
+            PreparedStatement ps1 = conn.prepareStatement(updateSlotStatusQuery);
+            ps1.setString(1, "AVAILABLE");
+            ps1.setString(2, slotId);
+            ps1.executeUpdate();
             return true;
 
         } catch (SQLException e) {

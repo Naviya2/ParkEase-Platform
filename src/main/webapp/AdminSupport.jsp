@@ -520,7 +520,7 @@
       </div>
       <div class="d-flex gap-2">
         <form action="${pageContext.request.contextPath}/admin/support" method="get">
-          <select name="ticketsFilter" id="ticketsFilter" class="form-select" style="width: auto;" onchange=this.form.submit()>
+          <select name="ticketsFilter" id="ticketsFilter" class="form-select" style="width: max-content;" onchange=this.form.submit()>
             <option value="">All Status</option>
             <option value="OPEN" ${param.ticketsFilter == 'OPEN' ? 'selected' : ''}>Open</option>
             <option value="PENDING" ${param.ticketsFilter == 'PENDING' ? 'selected' : ''}>Pending</option>
