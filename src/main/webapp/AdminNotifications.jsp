@@ -427,7 +427,7 @@
   <div class="container">
     <ul class="nav nav-tabs" id="adminTabs">
       <li class="nav-item">
-        <a class="nav-link active" href="${pageContext.request.contextPath}/admin-dashboard">
+        <a class="nav-link" href="${pageContext.request.contextPath}/admin-dashboard">
           <i class="bi bi-speedometer2 me-2"></i>Overview
         </a>
       </li>
@@ -468,7 +468,7 @@
       </c:if>
       <c:if test="${role == 'System Administrator'}">
         <li class="nav-item">
-          <a class="nav-link" href="${pageContext.request.contextPath}/admin/notifications">
+          <a class="nav-link active" href="${pageContext.request.contextPath}/admin/notifications">
             <i class="bi bi-bell me-2"></i>Notifications
           </a>
         </li>

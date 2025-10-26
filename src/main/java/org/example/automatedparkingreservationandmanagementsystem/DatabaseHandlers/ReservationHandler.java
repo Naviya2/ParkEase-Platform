@@ -27,6 +27,7 @@ public class ReservationHandler {
 
         try(Connection conn = Database.getInstance().getConnection()) {
             String createQuery = "INSERT INTO booking (bookingID, userId, slotId, reservationDate, startTime, endTime, vehicleType, vehicleNumber, cost, status) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
             PreparedStatement pst1 = conn.prepareStatement(createQuery);
 
             pst1.setString(1, reservationId);
@@ -44,7 +45,7 @@ public class ReservationHandler {
             created = true;
 
         } catch (SQLException e) {
-            System.out.println("Error Occurred while Creating Reservation !\n Error : "+e.getMessage());
+            System.out.println("Error Occured while Creating Reservation !\n Error : "+e.getMessage());
         }
         return created;
     }

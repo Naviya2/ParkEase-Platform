@@ -906,11 +906,6 @@
                     </div>
                 </div>
             </div>
-
-
-
-            <!-- Other tabs remain the same as in original code -->
-
         </div>
     </div>
 </div>
@@ -962,13 +957,17 @@
 
 
 
-<c:if test="${not empty modalMessage}">
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            var resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
-            resultModal.show();
-        });
-    </script>
+<c:if test="${not empty sessionScope.modalMessage}">
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var resultModal = new bootstrap.Modal(document.getElementById('resultModal'));
+        resultModal.show();
+    });
+</script>
+
+<%-- This JSTL tag removes the variable from the session after it's been read --%>
+<c:remove var="modalMessage" scope="session" />
+
 </c:if>
 
 </body>

@@ -319,7 +319,7 @@
                 <div class="text-center">
                     <p class="text-muted mb-0">
                         Don't have an account?
-                        <a href="${pageContext.request.contextPath}/register" class="signup-link">
+                        <a href="${pageContext.request.contextPath}/user-signup" class="signup-link">
                             Create Account
                         </a>
                     </p>

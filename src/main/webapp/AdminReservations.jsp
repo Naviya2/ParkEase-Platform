@@ -381,7 +381,7 @@
   <div class="container">
     <ul class="nav nav-tabs" id="adminTabs">
       <li class="nav-item">
-        <a class="nav-link active" href="${pageContext.request.contextPath}/admin-dashboard">
+        <a class="nav-link" href="${pageContext.request.contextPath}/admin-dashboard">
           <i class="bi bi-speedometer2 me-2"></i>Overview
         </a>
       </li>
@@ -394,7 +394,7 @@
       </c:if>
       <c:if test="${role == 'System Administrator' || role == 'Parking Area Supervisor'}">
         <li class="nav-item">
-          <a class="nav-link" href="${pageContext.request.contextPath}/admin/reservations">
+          <a class="nav-link active" href="${pageContext.request.contextPath}/admin/reservations">
             <i class="bi bi-calendar-plus me-2"></i>Reservations
           </a>
         </li>

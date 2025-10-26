@@ -396,7 +396,7 @@
 
         <div class="text-center">
           <p class="text-muted mb-0">
-            <a href="${pageContext.request.contextPath}/login" class="login-link">
+            <a href="${pageContext.request.contextPath}/user-login" class="login-link">
               Sign In Instead
             </a>
           </p>

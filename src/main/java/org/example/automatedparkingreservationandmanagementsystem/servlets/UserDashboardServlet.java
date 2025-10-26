@@ -73,9 +73,10 @@ public class UserDashboardServlet extends HttpServlet {
 
             if (!vehicleNumber.matches("[A-Za-z0-9- ]+")) {
                 modalMessage = "Error ! Vehicle number can only contain letters, numbers, and hyphen (-).";
-                request.setAttribute("modalMessage", modalMessage);
+                HttpSession session = request.getSession();
+                session.setAttribute("modalMessage", modalMessage);
                 reloadSession(request);
-                request.getRequestDispatcher("/UserDashboard.jsp").forward(request, response);
+                response.sendRedirect(request.getContextPath() + "/user-dashboard");
                 return;
             }
 
@@ -105,9 +106,10 @@ public class UserDashboardServlet extends HttpServlet {
                 modalMessage = "Reservation Creation Failed !!";
             }
 
-            request.setAttribute("modalMessage", modalMessage);
+            HttpSession session = request.getSession();
+            session.setAttribute("modalMessage", modalMessage);
             reloadSession(request);
-            request.getRequestDispatcher("/UserDashboard.jsp").forward(request, response);
+            response.sendRedirect(request.getContextPath() + "/user-dashboard");
         }
     }
 
